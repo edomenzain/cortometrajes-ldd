@@ -1,15 +1,257 @@
-<div class="flex flex-col gap-8">
-  <div>
-    <h1 class="text-2xl font-semibold tracking-tight text-foreground">Jueces</h1>
-    <p class="mt-1 text-sm text-muted-foreground">
-      Agrega a los jueces que evaluarán los cortometrajes de este periodo y da seguimiento a su progreso. Si el
-      email ya pertenece a un juez de otro periodo, solo se agrega a este.
-    </p>
+<div class="animate__animated animate__fadeInUp flex flex-col gap-8">
+  <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="titulo-pagina text-3xl font-bold text-foreground sm:text-4xl">Jueces</h1>
+      <p class="mt-1 max-w-prose text-sm text-muted-foreground">
+        Agrega a los jueces que evaluarán los cortometrajes de este periodo y da seguimiento a su
+        progreso. Si el email ya pertenece a un juez de otro periodo, solo se agrega a este.
+      </p>
+    </div>
+    <button
+      type="button"
+      (click)="abrirNuevo()"
+      aria-haspopup="dialog"
+      class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <app-icono nombre="person_add" class="text-[20px]" />
+      Nuevo juez
+    </button>
+  </header>
+
+  <app-alert [mensaje]="errorReset()" />
+  <div role="status">
+    @if (resetEnviado(); as juez) {
+      <div
+        animate.enter="animate__animated animate__fadeInUp"
+        class="flex items-center gap-3 rounded-md border border-border bg-surface px-4 py-3 text-sm text-foreground"
+      >
+        <app-icono nombre="mark_email_read" [relleno]="true" class="text-[20px] text-accent" />
+        <span class="min-w-0 flex-1">
+          Correo para restablecer contraseña enviado a <strong>{{ juez.email }}</strong
+          >. Pídele revisar también la carpeta de spam.
+        </span>
+        <button
+          type="button"
+          (click)="resetEnviado.set(null)"
+          aria-label="Cerrar aviso"
+          class="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <app-icono nombre="close" class="text-[20px]" />
+        </button>
+      </div>
+    }
   </div>
 
+  @if (cargando()) {
+    <ul class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+      @for (i of filasEsqueleto; track i) {
+        <li class="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 card-shadow">
+          <app-skeleton clase="h-5 w-2/3" />
+          <app-skeleton clase="h-4 w-1/2" />
+          <app-skeleton clase="h-2 w-full rounded-full" />
+        </li>
+      }
+    </ul>
+  } @else if (filas().length === 0) {
+    <div
+      class="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border px-6 py-14 text-center"
+    >
+      <span
+        class="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground"
+      >
+        <app-icono nombre="gavel" class="text-[28px]" />
+      </span>
+      <div>
+        <p class="font-semibold text-foreground">Todavía no hay jueces en este periodo</p>
+        <p class="mt-1 text-sm text-muted-foreground">
+          Crea una cuenta nueva o agrega a jueces de otros periodos.
+        </p>
+      </div>
+      <button
+        type="button"
+        (click)="abrirNuevo()"
+        aria-haspopup="dialog"
+        class="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-border px-5 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <app-icono nombre="person_add" class="text-[20px]" />
+        Agregar juez
+      </button>
+    </div>
+  } @else {
+    <ul class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      @for (juez of filas(); track juez.id) {
+        <li
+          class="animate__animated animate__fadeInUp flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 card-shadow transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-pop"
+          [style.animation-delay.ms]="$index * 45"
+        >
+          <div class="flex items-start gap-3">
+            <span
+              class="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-bold text-foreground uppercase"
+              aria-hidden="true"
+            >
+              {{ juez.nombre.charAt(0) }}
+            </span>
+            <div class="min-w-0 flex-1">
+              @if (editandoId() === juez.id) {
+                <app-edicion-en-linea
+                  [valor]="juez.nombre"
+                  etiqueta="Nombre del juez"
+                  [guardando]="guardandoEdicion()"
+                  [error]="errorEdicion()"
+                  (guardar)="guardarEdicion(juez.id, $event)"
+                  (cancelar)="cerrarEdicion(juez.id)"
+                />
+              } @else {
+                <h2 class="truncate font-semibold text-foreground" [title]="juez.nombre">
+                  {{ juez.nombre }}
+                </h2>
+              }
+              <p class="truncate text-sm text-muted-foreground" [title]="juez.email">
+                {{ juez.email }}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-sm">
+              <span class="text-muted-foreground">Progreso</span>
+              <span class="font-mono font-semibold text-foreground"
+                >{{ juez.evaluados }}/{{ juez.total }}</span
+              >
+            </div>
+            <div
+              class="h-2 w-full overflow-hidden rounded-full bg-muted"
+              role="progressbar"
+              [attr.aria-label]="'Progreso de ' + juez.nombre"
+              [attr.aria-valuenow]="juez.evaluados"
+              aria-valuemin="0"
+              [attr.aria-valuemax]="juez.total"
+            >
+              <div
+                class="h-full rounded-full bg-accent transition-[width] duration-300"
+                [style.width.%]="juez.total === 0 ? 0 : (juez.evaluados / juez.total) * 100"
+              ></div>
+            </div>
+          </div>
+
+          @if (juez.pendientes.length > 0) {
+            <p
+              class="line-clamp-2 text-xs text-muted-foreground"
+              [title]="juez.pendientes.join(', ')"
+            >
+              Pendientes: {{ juez.pendientes.join(', ') }}
+            </p>
+          } @else if (juez.total > 0) {
+            <p class="flex items-center gap-1 text-xs font-medium text-accent">
+              <app-icono nombre="check_circle" [relleno]="true" class="text-[16px]" />
+              Completó todas las evaluaciones.
+            </p>
+          }
+
+          <div class="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
+            <button
+              type="button"
+              (click)="abrirPreviewCorreo(juez)"
+              aria-haspopup="dialog"
+              class="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-md px-2 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <app-icono nombre="mail" class="text-[20px] text-muted-foreground" />
+              Correo de acceso
+            </button>
+            <div class="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                (click)="enviarResetPassword(juez)"
+                [disabled]="enviandoResetId() === juez.id"
+                [attr.aria-label]="
+                  'Enviar a ' + juez.nombre + ' correo para restablecer contraseña'
+                "
+                [attr.aria-busy]="enviandoResetId() === juez.id"
+                title="Restablecer contraseña"
+                class="inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-wait disabled:opacity-60"
+              >
+                <app-icono
+                  [nombre]="enviandoResetId() === juez.id ? 'progress_activity' : 'lock_reset'"
+                  class="text-[20px]"
+                  [class.animate-spin]="enviandoResetId() === juez.id"
+                />
+              </button>
+              <button
+                type="button"
+                [id]="'editar-juez-' + juez.id"
+                (click)="editar(juez.id)"
+                [attr.aria-label]="'Editar nombre de ' + juez.nombre"
+                title="Editar nombre"
+                class="inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <app-icono nombre="edit" class="text-[20px]" />
+              </button>
+              <button
+                type="button"
+                (click)="quitar(juez.id, juez.nombre)"
+                [attr.aria-label]="'Quitar a ' + juez.nombre + ' de este periodo'"
+                title="Quitar del periodo"
+                class="inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-destructive/10 hover:text-destructive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <app-icono nombre="person_remove" class="text-[20px]" />
+              </button>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (!cargando() && juecesOtrosPeriodos().length > 0) {
+    <section aria-labelledby="titulo-otros-jueces" class="flex flex-col gap-3">
+      <div>
+        <h2 id="titulo-otros-jueces" class="text-lg font-semibold text-foreground">
+          Jueces de otros periodos
+        </h2>
+        <p class="mt-1 text-sm text-muted-foreground">
+          Agrégalos a este periodo para que puedan evaluar sin crear una cuenta nueva.
+        </p>
+      </div>
+      <ul class="flex flex-col gap-2">
+        @for (juez of juecesOtrosPeriodos(); track juez.id) {
+          <li
+            class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3"
+          >
+            <div class="flex min-w-0 items-center gap-3">
+              <span
+                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold text-muted-foreground uppercase"
+                aria-hidden="true"
+              >
+                {{ juez.nombre.charAt(0) }}
+              </span>
+              <div class="min-w-0">
+                <p class="truncate font-medium text-foreground">{{ juez.nombre }}</p>
+                <p class="truncate text-sm text-muted-foreground">{{ juez.email }}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              (click)="agregarAlPeriodo(juez.id)"
+              [attr.aria-label]="'Agregar a ' + juez.nombre + ' a este periodo'"
+              class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <app-icono nombre="add" class="text-[18px]" />
+              Agregar a este periodo
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>
+
+<!-- Alta de juez -->
+<app-modal #modalNuevo ancho="angosto" titulo="Agregar juez" etiqueta="Nueva cuenta">
   <form
+    id="form-juez"
     (submit)="$event.preventDefault(); agregar()"
-    class="grid grid-cols-1 gap-5 rounded-2xl border border-border bg-surface p-6 card-shadow sm:grid-cols-3"
+    novalidate
+    class="flex flex-col gap-4"
   >
     <div class="flex flex-col gap-1.5">
       <label for="nombre" class="text-sm font-medium text-foreground">
@@ -20,6 +262,7 @@
         type="text"
         [formField]="f.nombre"
         autocomplete="off"
+        autofocus
         class="h-11 rounded-md border border-border bg-background px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       />
       @if (f.nombre().touched() && f.nombre().errors().length > 0) {
@@ -51,212 +294,71 @@
         id="password"
         type="password"
         [formField]="f.password"
-        autocomplete="off"
+        autocomplete="new-password"
+        aria-describedby="password-ayuda"
         class="h-11 rounded-md border border-border bg-background px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       />
+      <p id="password-ayuda" class="text-xs text-muted-foreground">
+        Compártela con el juez junto con el correo de acceso.
+      </p>
       @if (f.password().touched() && f.password().errors().length > 0) {
         <app-field-error>La contraseña es obligatoria.</app-field-error>
       }
     </div>
 
-    <div class="sm:col-span-3">
-      <app-alert [mensaje]="error()" />
-    </div>
-
-    <button
-      type="submit"
-      [disabled]="enviando()"
-      class="inline-flex h-11 w-fit cursor-pointer items-center justify-center rounded-md bg-primary px-5 text-sm font-semibold text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 sm:col-span-3"
-    >
-      {{ enviando() ? 'Agregando…' : 'Agregar juez' }}
-    </button>
+    <app-alert [mensaje]="error()" />
   </form>
 
-  @if (cargando()) {
-    <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-      @for (i of filasEsqueleto; track i) {
-        <li class="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 card-shadow">
-          <app-skeleton clase="h-5 w-2/3" />
-          <app-skeleton clase="h-4 w-1/2" />
-          <app-skeleton clase="h-2 w-full rounded-full" />
-        </li>
-      }
-    </ul>
-  } @else if (filas().length === 0) {
-    <div class="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-      Todavía no hay jueces en este periodo.
-    </div>
-  } @else {
-    <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      @for (juez of filas(); track juez.id) {
-        <li class="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 card-shadow transition-transform duration-150 hover:-translate-y-0.5">
-          @if (editandoId() === juez.id) {
-            <form
-              (submit)="$event.preventDefault(); guardarEdicion(juez.id, editarInput)"
-              class="flex flex-col gap-2"
-            >
-              <label class="sr-only" [attr.for]="'editar-nombre-' + juez.id">Editar nombre de juez</label>
-              <input
-                #editarInput
-                [id]="'editar-nombre-' + juez.id"
-                type="text"
-                [value]="juez.nombre"
-                autocomplete="off"
-                class="h-9 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              />
-              <div class="flex items-center gap-2">
-                <button
-                  type="submit"
-                  class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  Guardar
-                </button>
-                <button
-                  type="button"
-                  (click)="cancelarEdicion()"
-                  class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  Cancelar
-                </button>
-              </div>
-            </form>
-          } @else {
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h2 class="font-semibold text-foreground">{{ juez.nombre }}</h2>
-                <p class="text-sm text-muted-foreground">{{ juez.email }}</p>
-              </div>
-              <button
-                type="button"
-                (click)="editar(juez.id)"
-                aria-label="Editar nombre de {{ juez.nombre }}"
-                class="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent/10 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-4" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" />
-                </svg>
-              </button>
-            </div>
-          }
+  <button
+    pie
+    type="button"
+    (click)="modalNuevo.cerrar()"
+    class="inline-flex h-11 cursor-pointer items-center justify-center rounded-md px-5 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  >
+    Cancelar
+  </button>
+  <button
+    pie
+    type="submit"
+    form="form-juez"
+    [disabled]="enviando()"
+    class="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60"
+  >
+    <app-icono nombre="check" class="text-[20px]" />
+    {{ enviando() ? 'Agregando…' : 'Agregar juez' }}
+  </button>
+</app-modal>
 
-          <div class="flex flex-col gap-1.5">
-            <div class="flex items-center justify-between text-sm">
-              <span class="text-muted-foreground">Progreso</span>
-              <span class="font-medium text-foreground">{{ juez.evaluados }}/{{ juez.total }}</span>
-            </div>
-            <div
-              class="h-2 w-full overflow-hidden rounded-full bg-muted"
-              role="progressbar"
-              [attr.aria-label]="'Progreso de ' + juez.nombre"
-              [attr.aria-valuenow]="juez.evaluados"
-              aria-valuemin="0"
-              [attr.aria-valuemax]="juez.total"
-            >
-              <div
-                class="h-full rounded-full bg-accent transition-[width] duration-300"
-                [style.width.%]="juez.total === 0 ? 0 : (juez.evaluados / juez.total) * 100"
-              ></div>
-            </div>
-          </div>
+<!-- Vista previa del correo de acceso -->
+<app-modal
+  #modalCorreo
+  [titulo]="'Correo para ' + (correoPreview()?.nombre ?? '')"
+  etiqueta="Vista previa"
+>
+  <div class="flex flex-col gap-3">
+    <p class="text-sm text-muted-foreground">
+      Solo vista previa. Copia el texto, completa la contraseña y pégalo en tu cliente de correo.
+    </p>
+    <pre
+      class="rounded-md border border-border bg-muted px-4 py-3 font-sans text-sm whitespace-pre-wrap text-foreground"
+      >{{ textoCorreo() }}</pre>
+  </div>
 
-          @if (juez.pendientes.length > 0) {
-            <p class="text-xs text-muted-foreground">
-              Pendientes: {{ juez.pendientes.join(', ') }}
-            </p>
-          } @else if (juez.total > 0) {
-            <p class="text-xs font-medium text-accent">Completó todas las evaluaciones.</p>
-          }
-
-          <div class="mt-auto flex items-center gap-2">
-            <button
-              type="button"
-              (click)="abrirPreviewCorreo(juez)"
-              class="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-accent transition-colors duration-150 hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-4" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75 12 13.5l9.75-6.75M4.5 4.5h15a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V6a1.5 1.5 0 0 1 1.5-1.5Z" />
-              </svg>
-              Vista previa de correo
-            </button>
-            <button
-              type="button"
-              (click)="quitar(juez.id, juez.nombre)"
-              aria-label="Quitar a {{ juez.nombre }} de este periodo"
-              class="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-destructive transition-colors duration-150 hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-4" aria-hidden="true">
-                <path d="M5 12h14" />
-              </svg>
-              Quitar del periodo
-            </button>
-          </div>
-        </li>
-      }
-    </ul>
-  }
-
-  @if (!cargando() && juecesOtrosPeriodos().length > 0) {
-    <section aria-labelledby="titulo-otros-jueces" class="flex flex-col gap-3">
-      <div>
-        <h2 id="titulo-otros-jueces" class="text-lg font-semibold text-foreground">Jueces de otros periodos</h2>
-        <p class="mt-1 text-sm text-muted-foreground">Agrégalos a este periodo para que puedan evaluar sin crear una cuenta nueva.</p>
-      </div>
-      <ul class="flex flex-col gap-2">
-        @for (juez of juecesOtrosPeriodos(); track juez.id) {
-          <li class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3">
-            <div class="min-w-0">
-              <p class="truncate font-medium text-foreground">{{ juez.nombre }}</p>
-              <p class="truncate text-sm text-muted-foreground">{{ juez.email }}</p>
-            </div>
-            <button
-              type="button"
-              (click)="agregarAlPeriodo(juez.id)"
-              aria-label="Agregar a {{ juez.nombre }} a este periodo"
-              class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-medium text-primary transition-colors duration-150 hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              Agregar a este periodo
-            </button>
-          </li>
-        }
-      </ul>
-    </section>
-  }
-
-  @if (correoPreview(); as juez) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div class="absolute inset-0 bg-black/50" (click)="cerrarPreviewCorreo()"></div>
-      <div
-        class="relative flex w-full max-w-lg flex-col gap-4 rounded-2xl border border-border bg-surface p-6 shadow-xl"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="preview-correo-titulo"
-      >
-        <div>
-          <h2 id="preview-correo-titulo" class="text-lg font-semibold text-foreground">Vista previa de correo para {{ juez.nombre }}</h2>
-          <p class="mt-1 text-xs text-muted-foreground">
-            Solo vista previa. Copia el texto, completa la contraseña y pégalo en tu cliente de correo.
-          </p>
-        </div>
-
-        <pre class="max-h-96 overflow-y-auto whitespace-pre-wrap rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground">{{ textoCorreo() }}</pre>
-
-        <div class="flex justify-end gap-2">
-          <button
-            type="button"
-            (click)="cerrarPreviewCorreo()"
-            class="inline-flex h-10 cursor-pointer items-center justify-center rounded-md px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            Cerrar
-          </button>
-          <button
-            type="button"
-            (click)="copiarCorreo()"
-            class="inline-flex h-10 cursor-pointer items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            {{ copiado() ? 'Copiado' : 'Copiar texto' }}
-          </button>
-        </div>
-      </div>
-    </div>
-  }
-</div>
+  <button
+    pie
+    type="button"
+    (click)="modalCorreo.cerrar()"
+    class="inline-flex h-11 cursor-pointer items-center justify-center rounded-md px-5 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  >
+    Cerrar
+  </button>
+  <button
+    pie
+    type="button"
+    (click)="copiarCorreo()"
+    class="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  >
+    <app-icono [nombre]="copiado() ? 'check' : 'content_copy'" class="text-[20px]" />
+    <span aria-live="polite">{{ copiado() ? 'Copiado' : 'Copiar texto' }}</span>
+  </button>
+</app-modal>

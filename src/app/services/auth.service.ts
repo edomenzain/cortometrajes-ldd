@@ -5,6 +5,7 @@ import {
   createUserWithEmailAndPassword,
   getAuth,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
 } from 'firebase/auth';
@@ -121,6 +122,24 @@ export class AuthService {
       this._usuarioActual.update((u) => (u ? { ...u, nombre: nombreLimpio } : u));
     }
     return { ok: true };
+  }
+
+  /**
+   * Firebase envía al juez un correo con liga para definir nueva contraseña.
+   * El SDK cliente no puede fijar la contraseña de otro usuario (requeriría Admin SDK / plan Blaze).
+   */
+  async enviarResetPassword(email: string): Promise<{ ok: boolean; error?: string }> {
+    try {
+      auth.languageCode = 'es';
+      await sendPasswordResetEmail(auth, email.trim().toLowerCase());
+      return { ok: true };
+    } catch (error) {
+      const codigo = (error as { code?: string }).code;
+      if (codigo === 'auth/too-many-requests') {
+        return { ok: false, error: 'Demasiados intentos. Espera unos minutos e intenta de nuevo.' };
+      }
+      return { ok: false, error: 'No se pudo enviar el correo para restablecer la contraseña.' };
+    }
   }
 
   async asignarPeriodosJuez(id: string, periodoIds: string[]): Promise<void> {

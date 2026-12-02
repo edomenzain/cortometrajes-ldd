@@ -6,9 +6,14 @@ import { ConfirmService } from './confirm.service';
   template: `
     @if (confirmar.solicitud(); as solicitud) {
       <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div class="absolute inset-0 bg-black/50" (click)="confirmar.cancelar()"></div>
         <div
-          class="relative flex w-full max-w-sm flex-col gap-5 rounded-2xl border border-border bg-surface p-6 shadow-xl"
+          class="absolute inset-0 bg-black/55 backdrop-blur-[2px]"
+          animate.enter="animate__animated animate__fadeIn animate__faster"
+          (click)="confirmar.cancelar()"
+        ></div>
+        <div
+          animate.enter="animate__animated animate__zoomIn"
+          class="shadow-pop relative flex w-full max-w-sm flex-col gap-5 rounded-2xl border border-border bg-surface p-6"
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="confirm-dialog-mensaje"
@@ -27,18 +32,18 @@ import { ConfirmService } from './confirm.service';
             </span>
             <p id="confirm-dialog-mensaje" class="pt-1.5 text-sm font-medium text-foreground">{{ solicitud.mensaje }}</p>
           </div>
-          <div class="flex justify-end gap-2">
+          <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button
               type="button"
               (click)="confirmar.cancelar()"
-              class="inline-flex h-10 cursor-pointer items-center justify-center rounded-md px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              class="inline-flex h-11 cursor-pointer items-center justify-center rounded-md px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Cancelar
             </button>
             <button
               type="button"
               (click)="confirmar.aceptar()"
-              class="inline-flex h-10 cursor-pointer items-center justify-center rounded-md px-4 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              class="inline-flex h-11 cursor-pointer items-center justify-center rounded-md px-4 text-sm font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               [class]="
                 solicitud.destructivo
                   ? 'bg-destructive text-destructive-content hover:bg-destructive/90'

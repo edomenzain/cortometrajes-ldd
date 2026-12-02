@@ -4,10 +4,12 @@ import { FormularioService } from '../../services/formulario.service';
 import { PremiacionesService } from '../../services/premiaciones.service';
 import { ConfirmService } from '../../shared/confirm.service';
 import { Skeleton } from '../../shared/skeleton';
+import { Icono } from '../../shared/icono';
+import { AltaRapida } from '../../shared/alta-rapida';
 
 @Component({
   selector: 'app-formulario-page',
-  imports: [Skeleton],
+  imports: [Skeleton, Icono, AltaRapida],
   templateUrl: './formulario-page.html',
 })
 export class FormularioPage {
@@ -18,14 +20,15 @@ export class FormularioPage {
   protected readonly secciones = this.formulario.secciones;
   protected readonly premiaciones = this.premiacionesService.premiaciones;
   protected readonly cargando = computed(
-    () => this.formulario.cargando() || this.premiacionesService.cargando() || this.evaluaciones.cargando(),
+    () =>
+      this.formulario.cargando() ||
+      this.premiacionesService.cargando() ||
+      this.evaluaciones.cargando(),
   );
   protected readonly filasEsqueleto = [0, 1, 2];
 
-  protected agregarSeccion(input: HTMLInputElement): void {
-    this.formulario.agregarSeccion(input.value);
-    input.value = '';
-    input.focus();
+  protected agregarSeccion(nombre: string): void {
+    this.formulario.agregarSeccion(nombre);
   }
 
   protected async eliminarSeccion(seccionId: string, nombre: string): Promise<void> {
@@ -53,12 +56,20 @@ export class FormularioPage {
   }
 
   protected agregarCriterio(seccionId: string, input: HTMLInputElement): void {
+    if (!input.value.trim()) {
+      input.focus();
+      return;
+    }
     this.formulario.agregarCriterio(seccionId, input.value);
     input.value = '';
     input.focus();
   }
 
-  protected async eliminarCriterio(seccionId: string, criterioId: string, texto: string): Promise<void> {
+  protected async eliminarCriterio(
+    seccionId: string,
+    criterioId: string,
+    texto: string,
+  ): Promise<void> {
     const archivar = this.formulario.criterioTieneDatos(criterioId);
     const confirmado = await this.confirmar.pedir(
       archivar
@@ -77,7 +88,11 @@ export class FormularioPage {
     this.formulario.restaurarCriterio(seccionId, criterioId);
   }
 
-  protected alternarPremiacion(seccionId: string, premiacionId: string, seleccionada: boolean): void {
+  protected alternarPremiacion(
+    seccionId: string,
+    premiacionId: string,
+    seleccionada: boolean,
+  ): void {
     this.formulario.alternarPremiacion(seccionId, premiacionId, seleccionada);
   }
 }

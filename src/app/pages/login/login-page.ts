@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormField, form, required } from '@angular/forms/signals';
 import { AuthService } from '../../services/auth.service';
 import { Alert } from '../../shared/alert';
@@ -7,7 +7,7 @@ import { FieldError } from '../../shared/field-error';
 
 @Component({
   selector: 'app-login-page',
-  imports: [FormField, Alert, FieldError],
+  imports: [FormField, Alert, FieldError, RouterLink],
   templateUrl: './login-page.html',
 })
 export class LoginPage {
@@ -21,6 +21,7 @@ export class LoginPage {
   });
 
   protected readonly enviando = signal(false);
+  protected readonly verPassword = signal(false);
   protected readonly error = signal<string | null>(null);
 
   protected async iniciarSesion(): Promise<void> {

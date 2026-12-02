@@ -1,7 +1,7 @@
-<div #contenedor class="flex flex-col gap-8">
+<div #contenedor class="animate__animated animate__fadeInUp flex flex-col gap-8">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h1 class="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+      <h1 class="titulo-pagina text-3xl font-bold text-foreground sm:text-5xl">
         Votación del público
       </h1>
       <p class="mt-1 text-sm text-muted-foreground">Escanea el código para votar. Los resultados se actualizan en tiempo real.</p>
@@ -49,9 +49,8 @@
 
   <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,320px)_1fr]">
     <div class="relative flex flex-col items-center gap-5 overflow-hidden rounded-2xl border border-border bg-surface p-6 text-center card-shadow">
-      <div class="absolute inset-x-0 top-0 h-1 animate-shimmer bg-gradient-to-r from-transparent via-accent to-transparent bg-[length:200%_100%]"></div>
+      <div class="absolute inset-x-0 top-0 h-1 bg-accent"></div>
       <div class="relative rounded-2xl border border-border bg-background p-3">
-        <div class="absolute -inset-1 -z-10 animate-spin-slow rounded-2xl bg-gradient-to-tr from-accent via-primary to-accent opacity-30 blur-md"></div>
         @if (qrDataUrl(); as qr) {
           <img [src]="qr" alt="Código QR para votar en {{ urlVotacion }}" width="280" height="280" class="w-full max-w-[240px] rounded-md" />
         } @else {
@@ -61,7 +60,7 @@
         }
       </div>
       <div>
-        <p class="tabular-nums text-5xl font-extrabold tracking-tight text-foreground">{{ totalVotosMostrado() }}</p>
+        <p class="font-display tabular-nums text-6xl font-extrabold tracking-tighter text-foreground">{{ totalVotosMostrado() }}</p>
         <p class="text-sm text-muted-foreground">votos recibidos</p>
       </div>
     </div>
@@ -108,7 +107,7 @@
             <li
               #fila
               [attr.data-id]="r.cortometrajeId"
-              class="flex animate-rise transition-colors duration-300"
+              class="flex animate__animated animate__fadeInUp transition-colors duration-300"
               [class]="
                 pantallaCompleta()
                   ? 'flex-col items-center gap-3 rounded-2xl border p-5 text-center card-shadow ' +
@@ -122,11 +121,11 @@
                 [class]="
                   (pantallaCompleta() ? 'size-14 text-lg ' : 'size-10 text-sm ') +
                   (i === 0 && r.votos > 0
-                    ? 'animate-pulse-ring border-transparent bg-gradient-to-br from-amber-300 to-amber-500 text-amber-950'
+                    ? 'animate-pulse-ring border-transparent bg-amber-400 text-amber-950'
                     : i === 1 && r.votos > 0
-                      ? 'border-transparent bg-gradient-to-br from-slate-300 to-slate-400 text-slate-800'
+                      ? 'border-transparent bg-stone-300 text-stone-800'
                       : i === 2 && r.votos > 0
-                        ? 'border-transparent bg-gradient-to-br from-orange-300 to-orange-500 text-orange-950'
+                        ? 'border-transparent bg-orange-300 text-orange-950'
                         : 'border-border bg-background text-muted-foreground')
                 "
               >
@@ -162,8 +161,8 @@
                   [attr.aria-valuemax]="totalVotos()"
                 >
                   <div
-                    class="h-full rounded-full bg-gradient-to-r transition-[width] duration-700 ease-out"
-                    [class]="i === 0 && r.votos > 0 ? 'from-amber-400 to-accent shadow-[0_0_10px_-1px_var(--color-accent)]' : 'from-primary to-primary'"
+                    class="h-full rounded-full transition-[width] duration-700 ease-out"
+                    [class]="i === 0 && r.votos > 0 ? 'bg-accent' : 'bg-primary'"
                     [style.width.%]="r.porcentaje"
                   ></div>
                 </div>
@@ -178,7 +177,7 @@
   @if (mostrarGanador() && ganador(); as corto) {
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" role="dialog" aria-modal="true" aria-label="Cortometraje ganador">
       <canvas #canvasConfeti class="pointer-events-none fixed inset-0 size-full" aria-hidden="true"></canvas>
-      <div class="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-border bg-surface card-shadow">
+      <div animate.enter="animate__animated animate__zoomIn" class="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-border bg-surface card-shadow">
         <button
           type="button"
           (click)="cerrarGanador()"
@@ -190,7 +189,7 @@
           </svg>
         </button>
 
-        <div class="flex flex-col items-center gap-1 bg-gradient-to-b from-amber-400/15 to-transparent px-6 pt-7 pb-4 text-center">
+        <div class="flex flex-col items-center gap-1 border-b border-border bg-accent/5 px-6 pt-7 pb-4 text-center">
           <span class="text-4xl" aria-hidden="true">🏆</span>
           <p class="text-sm font-semibold tracking-wide text-accent uppercase">Cortometraje ganador</p>
           <h2 class="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{{ corto.titulo }}</h2>

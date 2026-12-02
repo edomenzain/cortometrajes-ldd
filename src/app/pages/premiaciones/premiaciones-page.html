@@ -1,101 +1,100 @@
-<div class="flex flex-col gap-8">
-  <div>
-    <h1 class="text-2xl font-semibold tracking-tight text-foreground">Premiaciones</h1>
-    <p class="mt-1 text-sm text-muted-foreground">
-      Define las premiaciones a otorgar. Luego asigna cada sección del formulario a la premiación que evalúa.
-    </p>
-  </div>
-
-  <form
-    (submit)="$event.preventDefault(); agregar(nuevaPremiacion)"
-    class="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-surface p-5 card-shadow"
-  >
-    <div class="flex min-w-56 flex-1 flex-col gap-1.5">
-      <label for="nueva-premiacion" class="text-sm font-medium text-foreground">Nueva premiación</label>
-      <input
-        #nuevaPremiacion
-        id="nueva-premiacion"
-        type="text"
-        placeholder="Ej. Mejor Fotografía"
-        class="h-11 rounded-md border border-border bg-background px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      />
+<div class="animate__animated animate__fadeInUp flex flex-col gap-8">
+  <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="titulo-pagina text-3xl font-bold text-foreground sm:text-4xl">Premiaciones</h1>
+      <p class="mt-1 max-w-prose text-sm text-muted-foreground">
+        Define las premiaciones a otorgar. Luego asigna cada sección del formulario a la premiación
+        que evalúa.
+      </p>
     </div>
-    <button
-      type="submit"
-      class="inline-flex h-11 cursor-pointer items-center justify-center rounded-md bg-primary px-5 text-sm font-semibold text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      Agregar premiación
-    </button>
-  </form>
+  </header>
+
+  <app-alta-rapida
+    etiqueta="Nueva premiación"
+    placeholder="Ej. Mejor Fotografía"
+    textoBoton="Agregar premiación"
+    (agregar)="agregar($event)"
+  />
 
   @if (cargando()) {
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
       @for (i of filasEsqueleto; track i) {
-        <li class="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-5 card-shadow">
+        <li
+          class="flex items-center gap-3 rounded-2xl border border-border bg-surface p-5 card-shadow"
+        >
+          <app-skeleton clase="size-11 shrink-0 rounded-md" />
           <app-skeleton clase="h-5 w-2/3" />
-          <app-skeleton clase="size-8 shrink-0 rounded-md" />
         </li>
       }
     </ul>
   } @else if (premiaciones().length === 0) {
-    <div class="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-      Todavía no hay premiaciones definidas.
+    <div
+      class="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border px-6 py-14 text-center"
+    >
+      <span
+        class="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground"
+      >
+        <app-icono nombre="trophy" class="text-[28px]" />
+      </span>
+      <div>
+        <p class="font-semibold text-foreground">Todavía no hay premiaciones</p>
+        <p class="mt-1 text-sm text-muted-foreground">
+          Escribe arriba la primera, por ejemplo: Mejor Fotografía, Mejor Guion.
+        </p>
+      </div>
     </div>
   } @else {
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       @for (premiacion of premiaciones(); track premiacion.id) {
-        <li class="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-5 card-shadow">
+        @let secciones = seccionesPorPremiacion().get(premiacion.id) ?? 0;
+        <li
+          class="animate__animated animate__fadeInUp flex items-center gap-3 rounded-2xl border border-border bg-surface p-4 pl-5 card-shadow"
+          [style.animation-delay.ms]="$index * 45"
+        >
+          <span
+            class="flex size-11 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent"
+          >
+            <app-icono nombre="trophy" class="text-[22px]" />
+          </span>
           @if (editandoId() === premiacion.id) {
-            <form
-              (submit)="$event.preventDefault(); guardarEdicion(premiacion.id, editarInput)"
-              class="flex w-full flex-col gap-2"
-            >
-              <label class="sr-only" [attr.for]="'editar-' + premiacion.id">Editar nombre de premiación</label>
-              <input
-                #editarInput
-                [id]="'editar-' + premiacion.id"
-                type="text"
-                [value]="premiacion.nombre"
-                class="h-9 w-full rounded-md border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              />
-              <div class="flex items-center gap-2">
-                <button
-                  type="submit"
-                  class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  Guardar
-                </button>
-                <button
-                  type="button"
-                  (click)="cancelarEdicion()"
-                  class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  Cancelar
-                </button>
-              </div>
-            </form>
+            <app-edicion-en-linea
+              [valor]="premiacion.nombre"
+              etiqueta="Nombre de la premiación"
+              (guardar)="guardarEdicion(premiacion.id, $event)"
+              (cancelar)="cerrarEdicion(premiacion.id)"
+            />
           } @else {
-            <span class="font-medium text-foreground">{{ premiacion.nombre }}</span>
+            <div class="min-w-0 flex-1">
+              <h2 class="truncate font-semibold text-foreground" [title]="premiacion.nombre">
+                {{ premiacion.nombre }}
+              </h2>
+              <p class="font-mono text-xs text-muted-foreground">
+                @if (secciones === 0) {
+                  Sin secciones asignadas
+                } @else {
+                  {{ secciones }} {{ secciones === 1 ? 'sección' : 'secciones' }}
+                }
+              </p>
+            </div>
             <div class="flex shrink-0 items-center gap-1">
               <button
                 type="button"
+                [id]="'editar-premiacion-' + premiacion.id"
                 (click)="editar(premiacion.id)"
-                aria-label="Editar premiación {{ premiacion.nombre }}"
-                class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent/10 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                [attr.aria-label]="'Editar premiación ' + premiacion.nombre"
+                title="Editar"
+                class="inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-4" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" />
-                </svg>
+                <app-icono nombre="edit" class="text-[20px]" />
               </button>
               <button
                 type="button"
                 (click)="eliminar(premiacion.id, premiacion.nombre)"
-                aria-label="Eliminar premiación {{ premiacion.nombre }}"
-                class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-destructive/10 hover:text-destructive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                [attr.aria-label]="'Eliminar premiación ' + premiacion.nombre"
+                title="Eliminar"
+                class="inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-destructive/10 hover:text-destructive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-4" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
+                <app-icono nombre="delete" class="text-[20px]" />
               </button>
             </div>
           }

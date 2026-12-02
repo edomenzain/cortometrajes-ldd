@@ -1,90 +1,338 @@
-<div class="flex flex-col gap-8">
-  <div>
-    <h1 class="text-2xl font-semibold tracking-tight text-foreground">Cortometrajes</h1>
-    <p class="mt-1 text-sm text-muted-foreground">
-      Agrega los cortometrajes que serán evaluados por los jueces.
-    </p>
-  </div>
+<div class="animate__animated animate__fadeInUp flex flex-col gap-8">
+  <!-- Encabezado: título + acción principal -->
+  <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="titulo-pagina text-3xl font-bold text-foreground sm:text-4xl">Cortometrajes</h1>
+      <p class="mt-1 max-w-prose text-sm text-muted-foreground">
+        Agrega los cortometrajes que serán evaluados por los jueces.
+      </p>
+    </div>
+    <button
+      type="button"
+      (click)="abrirNuevo()"
+      aria-haspopup="dialog"
+      class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <app-icono nombre="add" class="text-[20px]" />
+      Nuevo cortometraje
+    </button>
+  </header>
 
-  <form
-    id="formulario-cortometraje"
-    (submit)="$event.preventDefault(); guardar()"
-    class="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-6 card-shadow"
-  >
-    <h2 class="text-lg font-semibold text-foreground">
-      {{ editandoId() ? 'Editar cortometraje' : 'Agregar cortometraje' }}
-    </h2>
-
-    <div class="flex flex-col gap-1.5">
-      <label for="titulo" class="text-sm font-medium text-foreground">
-        Título <span class="text-destructive" aria-hidden="true">*</span>
-      </label>
-      <input
-        id="titulo"
-        type="text"
-        [formField]="f.titulo"
-        autocomplete="off"
-        class="h-11 rounded-md border border-border bg-background px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      />
-      @if (f.titulo().touched() && f.titulo().errors().length > 0) {
-        <app-field-error>El título es obligatorio.</app-field-error>
+  @if (cargando()) {
+    <ul class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+      @for (i of filasEsqueleto; track i) {
+        <li
+          class="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface card-shadow"
+        >
+          <app-skeleton clase="aspect-video w-full rounded-none" />
+          <div class="flex flex-col gap-3 p-5">
+            <app-skeleton clase="h-3 w-10" />
+            <app-skeleton clase="h-5 w-2/3" />
+            <app-skeleton clase="h-4 w-full" />
+            <app-skeleton clase="h-4 w-4/5" />
+          </div>
+        </li>
       }
-    </div>
-
-    <div class="flex flex-col gap-1.5">
-      <label for="descripcion" class="text-sm font-medium text-foreground">
-        Descripción <span class="text-destructive" aria-hidden="true">*</span>
-      </label>
-      <textarea
-        id="descripcion"
-        rows="3"
-        [formField]="f.descripcion"
-        class="rounded-md border border-border bg-background px-3 py-2 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      ></textarea>
-      @if (f.descripcion().touched() && f.descripcion().errors().length > 0) {
-        <app-field-error>La descripción es obligatoria.</app-field-error>
-      }
-    </div>
-
-    <div class="flex flex-col gap-1.5">
-      <label for="director" class="text-sm font-medium text-foreground">
-        Director <span class="text-destructive" aria-hidden="true">*</span>
-      </label>
-      <input
-        id="director"
-        type="text"
-        [formField]="f.director"
-        autocomplete="off"
-        class="h-11 rounded-md border border-border bg-background px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      />
-      @if (f.director().touched() && f.director().errors().length > 0) {
-        <app-field-error>El director es obligatorio.</app-field-error>
-      }
-    </div>
-
-    <div class="flex flex-col gap-1.5">
-      <label for="youtube" class="text-sm font-medium text-foreground">Video de YouTube (opcional)</label>
-      <input
-        id="youtube"
-        type="url"
-        placeholder="https://youtube.com/watch?v=..."
-        [formField]="f.youtubeUrl"
-        autocomplete="off"
-        class="h-11 rounded-md border border-border bg-background px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      />
-      <p class="text-sm text-muted-foreground">Pega el enlace completo del video.</p>
-    </div>
-
-    <div class="flex flex-col gap-3 rounded-md border border-border p-4">
+    </ul>
+  } @else if (lista().length === 0) {
+    <!-- Estado vacío con acción -->
+    <div
+      class="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border px-6 py-14 text-center"
+    >
+      <span
+        class="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground"
+      >
+        <app-icono nombre="movie" class="text-[28px]" />
+      </span>
       <div>
-        <p class="text-sm font-medium text-foreground">Campañas de marketing (opcional)</p>
-        <p class="text-sm text-muted-foreground">Agrega una liga por cada red social donde se promocione el cortometraje.</p>
+        <p class="font-semibold text-foreground">Todavía no hay cortometrajes</p>
+        <p class="mt-1 text-sm text-muted-foreground">
+          Agrega el primero para que los jueces puedan evaluarlo.
+        </p>
       </div>
+      <button
+        type="button"
+        (click)="abrirNuevo()"
+        aria-haspopup="dialog"
+        class="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-border px-5 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <app-icono nombre="add" class="text-[20px]" />
+        Agregar cortometraje
+      </button>
+    </div>
+  } @else {
+    <!-- Barra de herramientas: búsqueda + total -->
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div class="relative w-full sm:max-w-sm">
+        <label for="buscar-cortometraje" class="sr-only">Buscar por título o director</label>
+        <app-icono
+          nombre="search"
+          class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[20px] text-muted-foreground"
+        />
+        <input
+          id="buscar-cortometraje"
+          type="search"
+          placeholder="Buscar por título o director"
+          [value]="busqueda()"
+          (input)="actualizarBusqueda($event)"
+          autocomplete="off"
+          class="h-11 w-full rounded-md border border-border bg-surface pr-3 pl-10 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        />
+      </div>
+      <p
+        class="font-mono text-xs font-semibold tracking-widest text-muted-foreground uppercase"
+        aria-live="polite"
+      >
+        @if (busqueda().trim()) {
+          {{ filtrados().length }} de {{ lista().length }}
+        } @else {
+          {{ lista().length }} {{ lista().length === 1 ? 'cortometraje' : 'cortometrajes' }}
+        }
+      </p>
+    </div>
+
+    @if (filtrados().length === 0) {
+      <div
+        class="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground"
+      >
+        Ningún cortometraje coincide con «{{ busqueda().trim() }}».
+      </div>
+    } @else {
+      <ul class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        @for (item of filtrados(); track item.corto.id) {
+          @let corto = item.corto;
+          <li
+            class="animate__animated animate__fadeInUp group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface card-shadow transition-[translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-pop"
+            [style.animation-delay.ms]="$index * 45"
+          >
+            <!-- Medio: miniatura ligera; el iframe solo se carga al pulsar reproducir -->
+            <div class="relative aspect-video bg-muted">
+              @if (reproduciendoId() === corto.id && urlEmbed(corto.youtubeUrl); as videoUrl) {
+                <iframe
+                  class="absolute inset-0 size-full"
+                  [src]="videoUrl"
+                  title="Video de {{ corto.titulo }}"
+                  allow="
+                    accelerometer;
+                    autoplay;
+                    clipboard-write;
+                    encrypted-media;
+                    gyroscope;
+                    picture-in-picture;
+                    web-share;
+                    compute-pressure;
+                  "
+                  allowfullscreen
+                ></iframe>
+              } @else if (miniatura(corto.youtubeUrl); as imagen) {
+                <img [ngSrc]="imagen" fill alt="" class="object-cover" />
+                <button
+                  type="button"
+                  (click)="reproducir(corto)"
+                  [attr.aria-label]="'Reproducir video de ' + corto.titulo"
+                  class="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/15 transition-colors duration-200 hover:bg-black/30 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring"
+                >
+                  <span
+                    class="flex size-14 items-center justify-center rounded-full bg-surface/95 text-foreground shadow-pop transition-[scale] duration-200 group-hover:scale-105"
+                  >
+                    <app-icono nombre="play_arrow" [relleno]="true" class="text-[32px]" />
+                  </span>
+                </button>
+              } @else {
+                <div
+                  class="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-muted-foreground"
+                >
+                  <app-icono nombre="videocam_off" class="text-[28px]" />
+                  <span class="text-xs font-medium">Sin video</span>
+                </div>
+              }
+            </div>
+
+            <div class="flex flex-1 flex-col gap-2 p-5">
+              <span class="font-mono text-xs font-semibold tracking-widest text-accent">
+                N.º {{ numero(item.numero) }}
+              </span>
+              <h2 class="text-lg leading-snug font-semibold text-foreground">{{ corto.titulo }}</h2>
+              <p class="flex items-center gap-1.5 text-sm font-medium text-secondary">
+                <app-icono nombre="person" class="text-[18px] text-muted-foreground" />
+                {{ corto.director }}
+              </p>
+              <p class="line-clamp-2 text-sm text-muted-foreground" [title]="corto.descripcion">
+                {{ corto.descripcion }}
+              </p>
+
+              <div
+                class="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4"
+              >
+                @if (corto.campanasMarketing && corto.campanasMarketing.length > 0) {
+                  <ul
+                    class="flex flex-wrap items-center gap-1.5"
+                    aria-label="Campañas de marketing"
+                  >
+                    @for (campana of corto.campanasMarketing; track campana.redSocial) {
+                      <li>
+                        <a
+                          [href]="campana.liga"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          [attr.aria-label]="'Campaña en ' + etiquetaRedSocial(campana.redSocial)"
+                          [title]="'Campaña en ' + etiquetaRedSocial(campana.redSocial)"
+                          class="flex size-8 items-center justify-center rounded-full p-1.5 text-white transition-[scale] duration-150 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                          [style.background]="colorRedSocial(campana.redSocial)"
+                        >
+                          <app-red-social-icono [redSocial]="campana.redSocial" class="size-full" />
+                        </a>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <span class="text-xs text-muted-foreground">Sin campañas</span>
+                }
+
+                <div class="flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    (click)="editar(corto.id)"
+                    aria-haspopup="dialog"
+                    [attr.aria-label]="'Editar ' + corto.titulo"
+                    title="Editar"
+                    class="inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <app-icono nombre="edit" class="text-[20px]" />
+                  </button>
+                  <button
+                    type="button"
+                    (click)="eliminar(corto)"
+                    [attr.aria-label]="'Eliminar ' + corto.titulo"
+                    title="Eliminar"
+                    class="inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-destructive/10 hover:text-destructive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    <app-icono nombre="delete" class="text-[20px]" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>
+
+<!-- Modal de alta/edición -->
+<app-modal
+  #modal
+  [titulo]="editandoId() ? 'Editar cortometraje' : 'Agregar cortometraje'"
+  [etiqueta]="editandoId() ? 'Edición' : 'Nuevo registro'"
+>
+  <form
+    id="form-cortometraje"
+    (submit)="$event.preventDefault(); guardar()"
+    novalidate
+    class="flex flex-col gap-6"
+  >
+    <!-- Datos generales -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-1.5 sm:col-span-2">
+        <label for="titulo" class="text-sm font-medium text-foreground">
+          Título <span class="text-destructive" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="titulo"
+          type="text"
+          [formField]="f.titulo"
+          autocomplete="off"
+          autofocus
+          class="h-11 rounded-md border border-border bg-background px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        />
+        @if (f.titulo().touched() && f.titulo().errors().length > 0) {
+          <app-field-error>El título es obligatorio.</app-field-error>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="director" class="text-sm font-medium text-foreground">
+          Director <span class="text-destructive" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="director"
+          type="text"
+          [formField]="f.director"
+          autocomplete="off"
+          class="h-11 rounded-md border border-border bg-background px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        />
+        @if (f.director().touched() && f.director().errors().length > 0) {
+          <app-field-error>El director es obligatorio.</app-field-error>
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="youtube" class="text-sm font-medium text-foreground">
+          Video de YouTube <span class="font-normal text-muted-foreground">(opcional)</span>
+        </label>
+        <input
+          id="youtube"
+          type="url"
+          placeholder="https://youtube.com/watch?v=..."
+          [formField]="f.youtubeUrl"
+          autocomplete="off"
+          aria-describedby="youtube-ayuda"
+          class="h-11 rounded-md border border-border bg-background px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        />
+        <p id="youtube-ayuda" class="text-xs text-muted-foreground">
+          Pega el enlace completo del video.
+        </p>
+      </div>
+
+      @if (miniaturaFormulario(); as imagen) {
+        <div
+          class="flex items-center gap-3 rounded-md border border-border bg-background p-2 sm:col-span-2"
+          animate.enter="animate__animated animate__fadeIn animate__faster"
+        >
+          <div class="relative aspect-video w-28 shrink-0 overflow-hidden rounded bg-muted">
+            <img [ngSrc]="imagen" fill alt="" class="object-cover" />
+          </div>
+          <p class="flex items-center gap-1.5 text-sm text-foreground">
+            <app-icono nombre="check_circle" [relleno]="true" class="text-[18px] text-accent" />
+            Video detectado
+          </p>
+        </div>
+      }
+
+      <div class="flex flex-col gap-1.5 sm:col-span-2">
+        <label for="descripcion" class="text-sm font-medium text-foreground">
+          Descripción <span class="text-destructive" aria-hidden="true">*</span>
+        </label>
+        <textarea
+          id="descripcion"
+          rows="4"
+          [formField]="f.descripcion"
+          class="resize-y rounded-md border border-border bg-background px-3 py-2 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        ></textarea>
+        @if (f.descripcion().touched() && f.descripcion().errors().length > 0) {
+          <app-field-error>La descripción es obligatoria.</app-field-error>
+        }
+      </div>
+    </div>
+
+    <!-- Campañas de marketing -->
+    <fieldset class="flex flex-col gap-3 border-t border-border pt-5">
+      <legend class="contents">
+        <span class="text-sm font-semibold text-foreground">
+          Campañas de marketing <span class="font-normal text-muted-foreground">(opcional)</span>
+        </span>
+      </legend>
+      <p class="-mt-1 text-sm text-muted-foreground">
+        Una liga por cada red social donde se promocione el cortometraje.
+      </p>
 
       @if (campanas().length > 0) {
         <ul class="flex flex-col gap-2">
           @for (campana of campanas(); track campana.redSocial) {
-            <li class="flex items-center gap-2.5 rounded-md border border-border bg-background p-2.5">
+            <li
+              class="flex items-center gap-2.5 rounded-md border border-border bg-background p-2.5"
+              animate.enter="animate__animated animate__fadeIn animate__faster"
+            >
               <span
                 class="flex size-8 shrink-0 items-center justify-center rounded-full p-1.5 text-white"
                 [style.background]="colorRedSocial(campana.redSocial)"
@@ -92,18 +340,20 @@
                 <app-red-social-icono [redSocial]="campana.redSocial" class="size-full" />
               </span>
               <div class="min-w-0 flex-1">
-                <p class="text-sm font-medium text-foreground">{{ etiquetaRedSocial(campana.redSocial) }}</p>
-                <p class="truncate text-xs text-muted-foreground">{{ campana.liga }}</p>
+                <p class="text-sm font-medium text-foreground">
+                  {{ etiquetaRedSocial(campana.redSocial) }}
+                </p>
+                <p class="truncate text-xs text-muted-foreground" [title]="campana.liga">
+                  {{ campana.liga }}
+                </p>
               </div>
               <button
                 type="button"
                 (click)="quitarCampana($index)"
                 [attr.aria-label]="'Quitar campaña de ' + etiquetaRedSocial(campana.redSocial)"
-                class="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-destructive/10 hover:text-destructive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                class="inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-destructive/10 hover:text-destructive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-4" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                </svg>
+                <app-icono nombre="close" class="text-[18px]" />
               </button>
             </li>
           }
@@ -111,9 +361,11 @@
       }
 
       @if (redesDisponibles().length > 0) {
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
-          <div class="flex flex-1 flex-col gap-1.5">
-            <label for="campana-red-social" class="text-sm font-medium text-foreground">Red social</label>
+        <div class="flex flex-col gap-3 rounded-md bg-surface-2 p-3 sm:flex-row sm:items-start">
+          <div class="flex flex-col gap-1.5 sm:w-48 sm:shrink-0">
+            <label for="campana-red-social" class="text-xs font-medium text-foreground"
+              >Red social</label
+            >
             <div class="flex items-center gap-2">
               <span
                 class="flex size-9 shrink-0 items-center justify-center rounded-full p-1.5 text-white"
@@ -122,18 +374,15 @@
                 @if (campanaRedSocial(); as redSeleccionada) {
                   <app-red-social-icono [redSocial]="redSeleccionada" class="size-full" />
                 } @else {
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-full" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9" />
-                    <path stroke-linecap="round" d="M3 12h18M12 3a13.5 13.5 0 0 1 0 18 13.5 13.5 0 0 1 0-18Z" />
-                  </svg>
+                  <app-icono nombre="public" class="text-[20px]" />
                 }
               </span>
               <select
                 id="campana-red-social"
                 (change)="actualizarCampanaRedSocial($event)"
-                class="h-10 flex-1 rounded-md border border-border bg-background px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                class="h-10 min-w-0 flex-1 rounded-md border border-border bg-surface px-2 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                <option value="" [selected]="!campanaRedSocial()">Selecciona una red social</option>
+                <option value="" [selected]="!campanaRedSocial()">Elegir</option>
                 @for (red of redesDisponibles(); track red.valor) {
                   <option [value]="red.valor" [selected]="red.valor === campanaRedSocial()">
                     {{ red.etiqueta }}
@@ -143,143 +392,56 @@
             </div>
           </div>
           <div class="flex flex-1 flex-col gap-1.5">
-            <label for="liga-red-social" class="text-sm font-medium text-foreground">Liga de acceso</label>
-            <input
-              id="liga-red-social"
-              type="url"
-              placeholder="https://..."
-              [value]="campanaLiga()"
-              (input)="actualizarCampanaLiga($event)"
-              autocomplete="off"
-              [attr.aria-invalid]="campanaLigaError() ? true : null"
-              class="h-10 rounded-md border border-border bg-background px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            />
+            <label for="liga-red-social" class="text-xs font-medium text-foreground"
+              >Liga de acceso</label
+            >
+            <div class="flex gap-2">
+              <input
+                id="liga-red-social"
+                type="url"
+                placeholder="https://..."
+                [value]="campanaLiga()"
+                (input)="actualizarCampanaLiga($event)"
+                (keydown.enter)="$event.preventDefault(); agregarCampana()"
+                autocomplete="off"
+                [attr.aria-invalid]="campanaLigaError() ? true : null"
+                class="h-10 min-w-0 flex-1 rounded-md border border-border bg-surface px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              />
+              <button
+                type="button"
+                (click)="agregarCampana()"
+                [disabled]="!campanaRedSocial() || !campanaLiga().trim()"
+                aria-label="Agregar campaña"
+                title="Agregar campaña"
+                class="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-md bg-primary text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <app-icono nombre="add" class="text-[20px]" />
+              </button>
+            </div>
             @if (campanaLigaError()) {
               <app-field-error>{{ campanaLigaError() }}</app-field-error>
             }
           </div>
-          <button
-            type="button"
-            (click)="agregarCampana()"
-            [disabled]="!campanaRedSocial() || !campanaLiga().trim()"
-            class="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-border px-4 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-4" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
-            Agregar
-          </button>
         </div>
       }
-    </div>
-
-    <div class="mt-1 flex items-center gap-2">
-      <button
-        type="submit"
-        class="inline-flex h-11 w-fit cursor-pointer items-center justify-center rounded-md bg-primary px-5 text-sm font-semibold text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        {{ editandoId() ? 'Guardar cambios' : 'Agregar cortometraje' }}
-      </button>
-      @if (editandoId()) {
-        <button
-          type="button"
-          (click)="cancelarEdicion()"
-          class="inline-flex h-11 cursor-pointer items-center justify-center rounded-md px-5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          Cancelar
-        </button>
-      }
-    </div>
+    </fieldset>
   </form>
 
-  @if (cargando()) {
-    <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-      @for (i of filasEsqueleto; track i) {
-        <li class="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 card-shadow">
-          <app-skeleton clase="aspect-video w-full rounded-md" />
-          <app-skeleton clase="h-5 w-2/3" />
-          <app-skeleton clase="h-4 w-full" />
-          <app-skeleton clase="h-4 w-4/5" />
-        </li>
-      }
-    </ul>
-  } @else if (lista().length === 0) {
-    <div class="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-      Todavía no hay cortometrajes registrados.
-    </div>
-  } @else {
-    <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      @for (corto of lista(); track corto.id) {
-        <li
-          class="flex flex-col gap-3 rounded-2xl border bg-surface p-5 card-shadow transition-transform duration-150 hover:-translate-y-0.5"
-          [class.border-accent]="editandoId() === corto.id"
-          [class.border-border]="editandoId() !== corto.id"
-        >
-            @if (urlEmbed(corto.youtubeUrl); as videoUrl) {
-              <div class="aspect-video overflow-hidden rounded-md bg-muted">
-                <iframe
-                  class="size-full"
-                  [src]="videoUrl"
-                  title="Video de {{ corto.titulo }}"
-                  loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; compute-pressure"
-                  allowfullscreen
-                ></iframe>
-              </div>
-            } @else {
-              <div class="flex aspect-video flex-col items-center justify-center gap-2 rounded-md bg-muted text-muted-foreground" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-8">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5 19.5 8v8l-3.75-2.5M4.5 6.75h9a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5h-9a1.5 1.5 0 0 1-1.5-1.5v-7.5a1.5 1.5 0 0 1 1.5-1.5Z" />
-                </svg>
-                <span class="text-xs font-medium">Sin video</span>
-              </div>
-            }
-            <h2 class="font-semibold text-foreground">{{ corto.titulo }}</h2>
-            <p class="text-sm text-muted-foreground">Dir. {{ corto.director }}</p>
-            <p class="line-clamp-3 text-sm text-muted-foreground">{{ corto.descripcion }}</p>
-            @if (corto.campanasMarketing && corto.campanasMarketing.length > 0) {
-              <ul class="flex flex-wrap items-center gap-1.5">
-                @for (campana of corto.campanasMarketing; track campana.redSocial) {
-                  <li>
-                    <a
-                      [href]="campana.liga"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      [attr.aria-label]="'Campaña en ' + etiquetaRedSocial(campana.redSocial)"
-                      [title]="'Campaña en ' + etiquetaRedSocial(campana.redSocial)"
-                      class="flex size-8 items-center justify-center rounded-full p-1.5 text-white transition-transform duration-150 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                      [style.background]="colorRedSocial(campana.redSocial)"
-                    >
-                      <app-red-social-icono [redSocial]="campana.redSocial" class="size-full" />
-                    </a>
-                  </li>
-                }
-              </ul>
-            }
-            <div class="mt-auto flex items-center gap-1.5">
-              <button
-                type="button"
-                (click)="editar(corto.id)"
-                class="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-accent transition-colors duration-150 hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-4" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" />
-                </svg>
-                Editar
-              </button>
-              <button
-                type="button"
-                (click)="eliminar(corto.id)"
-                class="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-destructive transition-colors duration-150 hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-4" aria-hidden="true">
-                  <path d="M4 6h16M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6m2 0-.7 12.6A2 2 0 0 1 14.3 20.5H9.7a2 2 0 0 1-2-1.9L7 6" />
-                </svg>
-                Eliminar
-              </button>
-            </div>
-        </li>
-      }
-    </ul>
-  }
-</div>
+  <button
+    pie
+    type="button"
+    (click)="modal.cerrar()"
+    class="inline-flex h-11 cursor-pointer items-center justify-center rounded-md px-5 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  >
+    Cancelar
+  </button>
+  <button
+    pie
+    type="submit"
+    form="form-cortometraje"
+    class="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  >
+    <app-icono nombre="check" class="text-[20px]" />
+    {{ editandoId() ? 'Guardar cambios' : 'Agregar cortometraje' }}
+  </button>
+</app-modal>

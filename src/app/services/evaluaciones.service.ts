@@ -1,14 +1,16 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { addDoc, collection, deleteDoc, doc, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
 import { Evaluacion } from '../models/evaluacion.model';
 import { CortometrajesService } from './cortometrajes.service';
+import { AuthService } from './auth.service';
 import { PeriodosService } from './periodos.service';
 
 const COLECCION = 'evaluaciones';
 
 @Injectable({ providedIn: 'root' })
 export class EvaluacionesService {
+  private readonly auth = inject(AuthService);
   private readonly periodos = inject(PeriodosService);
   private readonly cortometrajesService = inject(CortometrajesService);
 
@@ -58,17 +60,28 @@ export class EvaluacionesService {
   readonly cargando = this._cargando.asReadonly();
 
   constructor() {
-    onSnapshot(
-      collection(db, COLECCION),
-      (snap) => {
-        this._evaluaciones.set(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Evaluacion));
+    // La colección exige sesión: Firestore cancela el listener al salir, así que se abre de nuevo en cada sesión.
+    effect((alLimpiar) => {
+      if (!this.auth.listo()) return;
+      if (!this.auth.sesionId()) {
+        this._evaluaciones.set([]);
         this._cargando.set(false);
-      },
-      (error) => {
-        console.error('Error al escuchar evaluaciones en tiempo real', error);
-        this._cargando.set(false);
-      },
-    );
+        return;
+      }
+      this._cargando.set(true);
+      const desuscribir = onSnapshot(
+        collection(db, COLECCION),
+        (snap) => {
+          this._evaluaciones.set(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Evaluacion));
+          this._cargando.set(false);
+        },
+        (error) => {
+          console.error('Error al escuchar evaluaciones en tiempo real', error);
+          this._cargando.set(false);
+        },
+      );
+      alLimpiar(desuscribir);
+    });
   }
 
   async agregar(datos: {

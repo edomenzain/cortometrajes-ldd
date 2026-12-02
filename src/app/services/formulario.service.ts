@@ -40,19 +40,30 @@ export class FormularioService {
   readonly cargando = this._cargando.asReadonly();
 
   constructor() {
-    onSnapshot(
-      collection(db, COLECCION),
-      (snap) => {
-        this._secciones.set(
-          snap.docs.map((d) => ({ id: d.id, ...d.data(), premiacionIds: d.data()['premiacionIds'] ?? [] }) as Seccion),
-        );
+    // La colección exige sesión: Firestore cancela el listener al salir, así que se abre de nuevo en cada sesión.
+    effect((alLimpiar) => {
+      if (!this.auth.listo()) return;
+      if (!this.auth.sesionId()) {
+        this._secciones.set([]);
         this._cargando.set(false);
-      },
-      (error) => {
-        console.error('Error al escuchar el formulario en tiempo real', error);
-        this._cargando.set(false);
-      },
-    );
+        return;
+      }
+      this._cargando.set(true);
+      const desuscribir = onSnapshot(
+        collection(db, COLECCION),
+        (snap) => {
+          this._secciones.set(
+            snap.docs.map((d) => ({ id: d.id, ...d.data(), premiacionIds: d.data()['premiacionIds'] ?? [] }) as Seccion),
+          );
+          this._cargando.set(false);
+        },
+        (error) => {
+          console.error('Error al escuchar el formulario en tiempo real', error);
+          this._cargando.set(false);
+        },
+      );
+      alLimpiar(desuscribir);
+    });
 
     effect(() => {
       if (!this.auth.esAdmin() || this._cargando() || this.evaluaciones.cargando()) return;

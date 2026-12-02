@@ -130,13 +130,14 @@
               </span>
               <select
                 id="campana-red-social"
-                [value]="campanaRedSocial()"
                 (change)="actualizarCampanaRedSocial($event)"
                 class="h-10 flex-1 rounded-md border border-border bg-background px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
-                <option value="">Selecciona una red social</option>
+                <option value="" [selected]="!campanaRedSocial()">Selecciona una red social</option>
                 @for (red of redesDisponibles(); track red.valor) {
-                  <option [value]="red.valor">{{ red.etiqueta }}</option>
+                  <option [value]="red.valor" [selected]="red.valor === campanaRedSocial()">
+                    {{ red.etiqueta }}
+                  </option>
                 }
               </select>
             </div>

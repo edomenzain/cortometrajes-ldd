@@ -102,12 +102,13 @@
                     <label class="mb-1 block text-xs font-medium text-muted-foreground" for="selector-periodo">Periodo</label>
                     <select
                       id="selector-periodo"
-                      [value]="periodos.seleccionado()?.id"
                       (change)="cambiarPeriodo($event)"
                       class="h-9 w-full rounded-md border border-border bg-background px-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
                       @for (periodo of periodos.ordenados(); track periodo.id) {
-                        <option [value]="periodo.id">{{ periodo.nombre }}</option>
+                        <option [value]="periodo.id" [selected]="periodo.id === periodos.seleccionado()?.id">
+                          {{ periodo.nombre }}
+                        </option>
                       }
                     </select>
                   </div>

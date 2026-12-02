@@ -47,6 +47,11 @@ export class PeriodosService {
       },
     );
 
+    // Al cerrar sesión se olvida la selección: el siguiente inicio de sesión arranca en el periodo activo.
+    effect(() => {
+      if (this.auth.listo() && !this.auth.sesionId()) this._seleccionadoId.set(null);
+    });
+
     effect(() => {
       const id = this._seleccionadoId();
       if (id) localStorage.setItem(CLAVE_SELECCIONADO, id);

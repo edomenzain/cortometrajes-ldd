@@ -1,13 +1,15 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { addDoc, collection, deleteDoc, doc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { Premiacion } from '../models/premiacion.model';
+import { AuthService } from './auth.service';
 import { PeriodosService } from './periodos.service';
 
 const COLECCION = 'premiaciones';
 
 @Injectable({ providedIn: 'root' })
 export class PremiacionesService {
+  private readonly auth = inject(AuthService);
   private readonly periodos = inject(PeriodosService);
 
   private readonly _premiaciones = signal<Premiacion[]>([]);
@@ -20,17 +22,28 @@ export class PremiacionesService {
   readonly cargando = this._cargando.asReadonly();
 
   constructor() {
-    onSnapshot(
-      collection(db, COLECCION),
-      (snap) => {
-        this._premiaciones.set(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Premiacion));
+    // La colección exige sesión: Firestore cancela el listener al salir, así que se abre de nuevo en cada sesión.
+    effect((alLimpiar) => {
+      if (!this.auth.listo()) return;
+      if (!this.auth.sesionId()) {
+        this._premiaciones.set([]);
         this._cargando.set(false);
-      },
-      (error) => {
-        console.error('Error al escuchar premiaciones en tiempo real', error);
-        this._cargando.set(false);
-      },
-    );
+        return;
+      }
+      this._cargando.set(true);
+      const desuscribir = onSnapshot(
+        collection(db, COLECCION),
+        (snap) => {
+          this._premiaciones.set(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Premiacion));
+          this._cargando.set(false);
+        },
+        (error) => {
+          console.error('Error al escuchar premiaciones en tiempo real', error);
+          this._cargando.set(false);
+        },
+      );
+      alLimpiar(desuscribir);
+    });
   }
 
   agregar(nombre: string): void {

@@ -28,6 +28,8 @@ export class AuthService {
   readonly usuarioActual = this._usuarioActual.asReadonly();
   readonly listo = this._listo.asReadonly();
   readonly cargandoUsuarios = this._cargandoUsuarios.asReadonly();
+  /** Uid con sesión iniciada; cambia solo al entrar/salir (para re-suscribir colecciones protegidas). */
+  readonly sesionId = computed(() => this.usuarioActual()?.id ?? null);
   readonly esAdmin = computed(() => this.usuarioActual()?.rol === 'admin');
   readonly esJuez = computed(() => this.usuarioActual()?.rol === 'juez');
   readonly jueces = computed(() => this._usuarios().filter((u) => u.rol === 'juez'));

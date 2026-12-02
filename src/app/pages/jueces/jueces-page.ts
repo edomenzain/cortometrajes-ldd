@@ -3,6 +3,7 @@ import { FormField, form, required } from '@angular/forms/signals';
 import { AuthService } from '../../services/auth.service';
 import { CortometrajesService } from '../../services/cortometrajes.service';
 import { EvaluacionesService } from '../../services/evaluaciones.service';
+import { JuecesService } from '../../services/jueces.service';
 import { Skeleton } from '../../shared/skeleton';
 import { Alert } from '../../shared/alert';
 import { FieldError } from '../../shared/field-error';
@@ -30,6 +31,9 @@ export class JuecesPage {
   private readonly cortometrajes = inject(CortometrajesService);
   private readonly evaluaciones = inject(EvaluacionesService);
   private readonly confirmar = inject(ConfirmService);
+  private readonly jueces = inject(JuecesService);
+
+  protected readonly juecesOtrosPeriodos = this.jueces.deOtrosPeriodos;
 
   protected readonly cargando = computed(
     () => this.auth.cargandoUsuarios() || this.cortometrajes.cargando() || this.evaluaciones.cargando(),
@@ -78,7 +82,7 @@ export class JuecesPage {
 
   protected readonly filas = computed<FilaJuez[]>(() => {
     const cortos = this.cortometrajes.cortometrajes();
-    return this.auth.jueces().map((juez) => {
+    return this.jueces.delPeriodo().map((juez) => {
       const propias = this.evaluaciones.porJuez(juez.id);
       const evaluadosIds = new Set(propias.map((e) => e.cortometrajeId));
       return {
@@ -99,7 +103,7 @@ export class JuecesPage {
     }
     this.error.set(null);
     this.enviando.set(true);
-    const resultado = await this.auth.agregarJuez(this.modelo());
+    const resultado = await this.jueces.agregar(this.modelo());
     this.enviando.set(false);
     if (!resultado.ok) {
       this.error.set(resultado.error ?? 'No se pudo agregar el juez.');
@@ -138,14 +142,18 @@ export class JuecesPage {
     this.editandoId.set(null);
   }
 
-  protected async eliminar(id: string, nombre: string): Promise<void> {
+  protected async quitar(id: string, nombre: string): Promise<void> {
     const tieneEvaluaciones = this.evaluaciones.porJuez(id).length > 0;
     const aviso = tieneEvaluaciones
-      ? `${nombre} ya tiene evaluaciones registradas. ¿Eliminarlo de todas formas?`
-      : `¿Eliminar a ${nombre}?`;
-    const confirmado = await this.confirmar.pedir(aviso, { textoAceptar: 'Eliminar', destructivo: true });
+      ? `${nombre} ya tiene evaluaciones en este periodo. Si lo quitas ya no podrá evaluar aquí ni contará en el avance; sus evaluaciones se conservan. ¿Quitarlo del periodo?`
+      : `¿Quitar a ${nombre} de este periodo? Su cuenta se conserva y puedes volver a agregarlo.`;
+    const confirmado = await this.confirmar.pedir(aviso, { textoAceptar: 'Quitar del periodo', destructivo: true });
     if (confirmado) {
-      this.auth.eliminarJuez(id);
+      await this.jueces.quitarDelPeriodo(id);
     }
+  }
+
+  protected async agregarAlPeriodo(id: string): Promise<void> {
+    await this.jueces.agregarAlPeriodo(id);
   }
 }

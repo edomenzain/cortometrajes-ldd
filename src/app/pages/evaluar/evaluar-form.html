@@ -4,6 +4,11 @@
     <app-skeleton clase="h-4 w-2/3" />
     <app-skeleton clase="h-40 w-full rounded-md" />
   </div>
+} @else if (!enPeriodo()) {
+  <div class="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground" role="status">
+    No estás asignado como juez en el periodo actual.
+    <a routerLink="/evaluar" class="text-primary underline underline-offset-2">Volver a la lista</a>
+  </div>
 } @else if (!cortometraje()) {
   <div class="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
     No se encontró el cortometraje.
@@ -38,6 +43,7 @@
             [src]="videoUrl"
             title="Video de {{ cortometraje()!.titulo }}"
             loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; compute-pressure"
             allowfullscreen
           ></iframe>
         </div>

@@ -5,6 +5,7 @@ import { AuthService } from '../../services/auth.service';
 import { CortometrajesService } from '../../services/cortometrajes.service';
 import { FormularioService } from '../../services/formulario.service';
 import { EvaluacionesService } from '../../services/evaluaciones.service';
+import { JuecesService } from '../../services/jueces.service';
 import { SelectorPuntuacion } from '../../shared/selector-puntuacion';
 import { Skeleton } from '../../shared/skeleton';
 import { FieldError } from '../../shared/field-error';
@@ -26,13 +27,19 @@ export class EvaluarForm {
   private readonly formulario = inject(FormularioService);
   private readonly evaluaciones = inject(EvaluacionesService);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly jueces = inject(JuecesService);
 
   protected readonly juez = this.auth.usuarioActual;
   protected readonly cortometraje = computed(() => this.cortometrajes.porId(this.id()));
-  protected readonly secciones = this.formulario.secciones;
+  protected readonly secciones = this.formulario.seccionesActivas;
   protected readonly cargando = computed(
-    () => this.cortometrajes.cargando() || this.formulario.cargando() || this.evaluaciones.cargando(),
+    () =>
+      this.cortometrajes.cargando() ||
+      this.formulario.cargando() ||
+      this.evaluaciones.cargando() ||
+      this.auth.cargandoUsuarios(),
   );
+  protected readonly enPeriodo = this.jueces.usuarioActualEnPeriodo;
 
   protected readonly yaEvaluado = computed(() => {
     const juezId = this.juez()?.id;
@@ -111,7 +118,7 @@ export class EvaluarForm {
   protected async enviar(): Promise<void> {
     this.intentoEnviar.set(true);
     const juez = this.juez();
-    if (!juez || this.faltanPuntuaciones() || this.faltaComentario()) return;
+    if (!juez || !this.enPeriodo() || this.faltanPuntuaciones() || this.faltaComentario()) return;
     if (this.enviando() || this.yaEvaluado()) return;
 
     this.enviando.set(true);

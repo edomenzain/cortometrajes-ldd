@@ -2,7 +2,8 @@
   <div>
     <h1 class="text-2xl font-semibold tracking-tight text-foreground">Jueces</h1>
     <p class="mt-1 text-sm text-muted-foreground">
-      Agrega a los jueces que evaluarán los cortometrajes y da seguimiento a su progreso.
+      Agrega a los jueces que evaluarán los cortometrajes de este periodo y da seguimiento a su progreso. Si el
+      email ya pertenece a un juez de otro periodo, solo se agrega a este.
     </p>
   </div>
 
@@ -83,7 +84,7 @@
     </ul>
   } @else if (filas().length === 0) {
     <div class="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-      Todavía no hay jueces registrados.
+      Todavía no hay jueces en este periodo.
     </div>
   } @else {
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -179,18 +180,46 @@
             </button>
             <button
               type="button"
-              (click)="eliminar(juez.id, juez.nombre)"
+              (click)="quitar(juez.id, juez.nombre)"
+              aria-label="Quitar a {{ juez.nombre }} de este periodo"
               class="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-destructive transition-colors duration-150 hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-4" aria-hidden="true">
-                <path d="M4 6h16M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6m2 0-.7 12.6A2 2 0 0 1 14.3 20.5H9.7a2 2 0 0 1-2-1.9L7 6" />
+                <path d="M5 12h14" />
               </svg>
-              Eliminar
+              Quitar del periodo
             </button>
           </div>
         </li>
       }
     </ul>
+  }
+
+  @if (!cargando() && juecesOtrosPeriodos().length > 0) {
+    <section aria-labelledby="titulo-otros-jueces" class="flex flex-col gap-3">
+      <div>
+        <h2 id="titulo-otros-jueces" class="text-lg font-semibold text-foreground">Jueces de otros periodos</h2>
+        <p class="mt-1 text-sm text-muted-foreground">Agrégalos a este periodo para que puedan evaluar sin crear una cuenta nueva.</p>
+      </div>
+      <ul class="flex flex-col gap-2">
+        @for (juez of juecesOtrosPeriodos(); track juez.id) {
+          <li class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-4 py-3">
+            <div class="min-w-0">
+              <p class="truncate font-medium text-foreground">{{ juez.nombre }}</p>
+              <p class="truncate text-sm text-muted-foreground">{{ juez.email }}</p>
+            </div>
+            <button
+              type="button"
+              (click)="agregarAlPeriodo(juez.id)"
+              aria-label="Agregar a {{ juez.nombre }} a este periodo"
+              class="inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-medium text-primary transition-colors duration-150 hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Agregar a este periodo
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
   }
 
   @if (correoPreview(); as juez) {

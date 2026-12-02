@@ -1,9 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AuthService } from '../../services/auth.service';
 import { CortometrajesService } from '../../services/cortometrajes.service';
 import { EvaluacionesService } from '../../services/evaluaciones.service';
+import { JuecesService } from '../../services/jueces.service';
 import { RedSocial } from '../../models/cortometraje.model';
 import { idDeYoutube } from '../../shared/youtube';
 import { Skeleton } from '../../shared/skeleton';
@@ -20,8 +21,12 @@ export class EvaluarLista {
   private readonly cortometrajes = inject(CortometrajesService);
   private readonly evaluaciones = inject(EvaluacionesService);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly jueces = inject(JuecesService);
   protected readonly lista = this.cortometrajes.cortometrajes;
-  protected readonly cargando = this.cortometrajes.cargando;
+  protected readonly cargando = computed(
+    () => this.cortometrajes.cargando() || this.auth.cargandoUsuarios() || this.evaluaciones.cargando(),
+  );
+  protected readonly enPeriodo = this.jueces.usuarioActualEnPeriodo;
   protected readonly filasEsqueleto = [0, 1, 2];
 
   protected urlEmbed(youtubeUrl: string | undefined): SafeResourceUrl | null {

@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
+import { JuecesService } from '../../services/jueces.service';
 import { CortometrajesService } from '../../services/cortometrajes.service';
 import { EvaluacionesService } from '../../services/evaluaciones.service';
 import { FormularioService } from '../../services/formulario.service';
@@ -60,6 +61,7 @@ interface VotoPublicoResultado {
 })
 export class DashboardPage {
   private readonly auth = inject(AuthService);
+  private readonly jueces = inject(JuecesService);
   private readonly cortometrajes = inject(CortometrajesService);
   private readonly evaluaciones = inject(EvaluacionesService);
   private readonly formulario = inject(FormularioService);
@@ -151,7 +153,7 @@ export class DashboardPage {
     });
   });
 
-  protected readonly totalJueces = computed(() => this.auth.jueces().length);
+  protected readonly totalJueces = computed(() => this.jueces.delPeriodo().length);
   protected readonly totalCortos = computed(() => this.cortometrajes.cortometrajes().length);
 
   protected readonly totalEsperado = computed(() => this.totalJueces() * this.totalCortos());
@@ -164,8 +166,8 @@ export class DashboardPage {
 
   protected readonly porJuez = computed<ProgresoJuez[]>(() => {
     const cortos = this.totalCortos();
-    return this.auth
-      .jueces()
+    return this.jueces
+      .delPeriodo()
       .map((juez) => {
         const evaluados = this.evaluaciones.porJuez(juez.id).length;
         return {

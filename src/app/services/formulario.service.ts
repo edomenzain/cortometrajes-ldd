@@ -1,58 +1,21 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
-import { addDoc, collection, deleteDoc, doc, getDocs, onSnapshot, query, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
+import { Evaluacion } from '../models/evaluacion.model';
 import { Seccion } from '../models/formulario.model';
+import { AuthService } from './auth.service';
+import { EvaluacionesService } from './evaluaciones.service';
 import { PeriodosService } from './periodos.service';
 
 const COLECCION = 'formulario';
 
-const SECCIONES_INICIALES: Omit<Seccion, 'id' | 'periodoId'>[] = [
-  {
-    nombre: 'Guion e Historia',
-    criterios: [
-      { id: crypto.randomUUID(), texto: 'La historia tiene un planteamiento, desarrollo y desenlace claros' },
-      { id: crypto.randomUUID(), texto: 'Los diálogos son creíbles y aportan a la narrativa' },
-      { id: crypto.randomUUID(), texto: 'El tema o mensaje se transmite con claridad' },
-    ],
-    premiacionIds: [],
-  },
-  {
-    nombre: 'Dirección',
-    criterios: [
-      { id: crypto.randomUUID(), texto: 'El ritmo narrativo mantiene el interés del espectador' },
-      { id: crypto.randomUUID(), texto: 'La puesta en escena es coherente con la historia' },
-    ],
-    premiacionIds: [],
-  },
-  {
-    nombre: 'Actuación',
-    criterios: [
-      { id: crypto.randomUUID(), texto: 'Los actores se ven creíbles' },
-      { id: crypto.randomUUID(), texto: 'Los actores transmiten bien las expresiones de los personajes' },
-    ],
-    premiacionIds: [],
-  },
-  {
-    nombre: 'Fotografía',
-    criterios: [
-      { id: crypto.randomUUID(), texto: 'La composición de los planos es adecuada' },
-      { id: crypto.randomUUID(), texto: 'La iluminación refuerza el tono de la historia' },
-    ],
-    premiacionIds: [],
-  },
-  {
-    nombre: 'Sonido y Edición',
-    criterios: [
-      { id: crypto.randomUUID(), texto: 'El audio se escucha limpio y balanceado' },
-      { id: crypto.randomUUID(), texto: 'El montaje mantiene continuidad y buen ritmo' },
-    ],
-    premiacionIds: [],
-  },
-];
+export type ResultadoBaja = 'archivado' | 'eliminado';
 
 @Injectable({ providedIn: 'root' })
 export class FormularioService {
   private readonly periodos = inject(PeriodosService);
+  private readonly evaluaciones = inject(EvaluacionesService);
+  private readonly auth = inject(AuthService);
 
   private readonly _secciones = signal<Seccion[]>([]);
   readonly secciones = computed(() => {
@@ -60,7 +23,18 @@ export class FormularioService {
     return this._secciones().filter((s) => s.periodoId === periodoId);
   });
 
-  private readonly sembrados = new Set<string>();
+  /**
+   * Secciones y criterios vigentes (sin archivados): lo que ven los jueces al evaluar.
+   * Para resultados usar `secciones()`, que incluye archivados para no alterar evaluaciones previas.
+   */
+  readonly seccionesActivas = computed(() =>
+    this.secciones()
+      .filter((s) => !s.archivado)
+      .map((s) => ({ ...s, criterios: s.criterios.filter((c) => !c.archivado) })),
+  );
+
+  /** Secciones duplicadas cuyo borrado ya se pidió, para no repetirlo mientras llega el snapshot. */
+  private readonly borrandoDuplicados = new Set<string>();
 
   private readonly _cargando = signal(true);
   readonly cargando = this._cargando.asReadonly();
@@ -81,8 +55,8 @@ export class FormularioService {
     );
 
     effect(() => {
-      const periodoId = this.periodos.seleccionado()?.id;
-      if (periodoId) this.sembrarSiVacio(periodoId);
+      if (!this.auth.esAdmin() || this._cargando() || this.evaluaciones.cargando()) return;
+      this.limpiarSeccionesDuplicadas(this._secciones(), this.evaluaciones.todas());
     });
   }
 
@@ -93,8 +67,37 @@ export class FormularioService {
     addDoc(collection(db, COLECCION), { nombre: nombreLimpio, criterios: [], premiacionIds: [], periodoId });
   }
 
-  eliminarSeccion(seccionId: string): void {
-    deleteDoc(doc(db, COLECCION, seccionId));
+  /** ¿Alguna evaluación del periodo ya calificó este criterio? Mientras cargan evaluaciones se asume que sí. */
+  criterioTieneDatos(criterioId: string): boolean {
+    return this.evaluaciones.cargando() || this.criteriosConDatos().has(criterioId);
+  }
+
+  /** Ids de criterios que ya tienen al menos una calificación en el periodo seleccionado. */
+  private readonly criteriosConDatos = computed(() => {
+    const ids = new Set<string>();
+    for (const e of this.evaluaciones.evaluaciones()) {
+      for (const criterioId of Object.keys(e.puntuaciones)) ids.add(criterioId);
+    }
+    return ids;
+  });
+
+  seccionTieneDatos(seccionId: string): boolean {
+    const seccion = this._secciones().find((s) => s.id === seccionId);
+    return !!seccion && seccion.criterios.some((c) => this.criterioTieneDatos(c.id));
+  }
+
+  /** Archiva la sección si ya tiene calificaciones; si no, la elimina. */
+  async eliminarSeccion(seccionId: string): Promise<ResultadoBaja> {
+    if (this.seccionTieneDatos(seccionId)) {
+      await updateDoc(doc(db, COLECCION, seccionId), { archivado: true });
+      return 'archivado';
+    }
+    await deleteDoc(doc(db, COLECCION, seccionId));
+    return 'eliminado';
+  }
+
+  async restaurarSeccion(seccionId: string): Promise<void> {
+    await updateDoc(doc(db, COLECCION, seccionId), { archivado: false });
   }
 
   agregarCriterio(seccionId: string, texto: string): void {
@@ -103,15 +106,33 @@ export class FormularioService {
     const seccion = this._secciones().find((s) => s.id === seccionId);
     if (!seccion) return;
     updateDoc(doc(db, COLECCION, seccionId), {
-      criterios: [...seccion.criterios, { id: crypto.randomUUID(), texto: textoLimpio }],
+      criterios: [...seccion.criterios, { texto: textoLimpio }],
     });
   }
 
-  eliminarCriterio(seccionId: string, criterioId: string): void {
+  /** Archiva el criterio si ya tiene calificaciones; si no, lo elimina. */
+  async eliminarCriterio(seccionId: string, criterioId: string): Promise<ResultadoBaja | null> {
+    const seccion = this._secciones().find((s) => s.id === seccionId);
+    if (!seccion) return null;
+    if (this.criterioTieneDatos(criterioId)) {
+      await this.marcarCriterio(seccion, criterioId, true);
+      return 'archivado';
+    }
+    await updateDoc(doc(db, COLECCION, seccionId), {
+      criterios: seccion.criterios.filter((c) => c.id !== criterioId),
+    });
+    return 'eliminado';
+  }
+
+  async restaurarCriterio(seccionId: string, criterioId: string): Promise<void> {
     const seccion = this._secciones().find((s) => s.id === seccionId);
     if (!seccion) return;
-    updateDoc(doc(db, COLECCION, seccionId), {
-      criterios: seccion.criterios.filter((c) => c.id !== criterioId),
+    await this.marcarCriterio(seccion, criterioId, false);
+  }
+
+  private marcarCriterio(seccion: Seccion, criterioId: string, archivado: boolean): Promise<void> {
+    return updateDoc(doc(db, COLECCION, seccion.id), {
+      criterios: seccion.criterios.map((c) => (c.id === criterioId ? { ...c, archivado } : c)),
     });
   }
 
@@ -133,13 +154,48 @@ export class FormularioService {
     }
   }
 
-  private async sembrarSiVacio(periodoId: string): Promise<void> {
-    if (this.sembrados.has(periodoId)) return;
-    this.sembrados.add(periodoId);
-    const snap = await getDocs(query(collection(db, COLECCION), where('periodoId', '==', periodoId)));
-    if (!snap.empty) return;
-    for (const seccion of SECCIONES_INICIALES) {
-      await addDoc(collection(db, COLECCION), { ...seccion, periodoId });
+  /**
+   * Borra secciones repetidas dentro de un periodo (mismo nombre y mismos criterios), creadas por siembras
+   * simultáneas. Solo borra copias sin calificaciones; conserva la que tiene datos y une sus premiaciones.
+   */
+  private async limpiarSeccionesDuplicadas(secciones: Seccion[], evaluaciones: Evaluacion[]): Promise<void> {
+    const calificadosPorPeriodo = new Map<string, Set<string>>();
+    for (const e of evaluaciones) {
+      const ids = calificadosPorPeriodo.get(e.periodoId) ?? new Set<string>();
+      for (const criterioId of Object.keys(e.puntuaciones)) ids.add(criterioId);
+      calificadosPorPeriodo.set(e.periodoId, ids);
+    }
+    const tieneDatos = (s: Seccion) =>
+      s.criterios.some((c) => calificadosPorPeriodo.get(s.periodoId)?.has(c.id) ?? false);
+    const normalizar = (texto: string) => texto.trim().toLowerCase();
+
+    const grupos = new Map<string, Seccion[]>();
+    for (const s of secciones) {
+      if (this.borrandoDuplicados.has(s.id)) continue;
+      const clave = [s.periodoId, normalizar(s.nombre), !!s.archivado, ...s.criterios.map((c) => normalizar(c.texto)).sort()].join('|');
+      grupos.set(clave, [...(grupos.get(clave) ?? []), s]);
+    }
+
+    for (const grupo of grupos.values()) {
+      if (grupo.length < 2) continue;
+      const [conservar, ...resto] = [...grupo].sort(
+        (a, b) =>
+          Number(tieneDatos(b)) - Number(tieneDatos(a)) ||
+          b.premiacionIds.length - a.premiacionIds.length ||
+          a.id.localeCompare(b.id),
+      );
+      const borrar = resto.filter((s) => !tieneDatos(s));
+      if (borrar.length < resto.length) {
+        console.warn(`Sección "${conservar.nombre}" repetida con calificaciones en varias copias; no se borra.`);
+      }
+      if (borrar.length === 0) continue;
+
+      for (const s of borrar) this.borrandoDuplicados.add(s.id);
+      const premiacionIds = [...new Set([conservar, ...borrar].flatMap((s) => s.premiacionIds))];
+      if (premiacionIds.length !== conservar.premiacionIds.length) {
+        await updateDoc(doc(db, COLECCION, conservar.id), { premiacionIds });
+      }
+      await Promise.all(borrar.map((s) => deleteDoc(doc(db, COLECCION, s.id))));
     }
   }
 }

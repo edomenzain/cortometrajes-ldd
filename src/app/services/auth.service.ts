@@ -8,7 +8,7 @@ import {
   signInWithEmailAndPassword,
   signOut,
 } from 'firebase/auth';
-import { Unsubscribe, collection, deleteDoc, doc, getDoc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
+import { Unsubscribe, collection, doc, getDoc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
 import { environment } from '../../environments/environment';
 import { auth, db } from '../firebase';
 import { Usuario } from '../models/usuario.model';
@@ -74,7 +74,10 @@ export class AuthService {
     return signOut(auth);
   }
 
-  async agregarJuez(datos: { nombre: string; email: string; password: string }): Promise<{ ok: boolean; error?: string }> {
+  async agregarJuez(
+    datos: { nombre: string; email: string; password: string },
+    periodoId: string,
+  ): Promise<{ ok: boolean; error?: string }> {
     const nombre = datos.nombre.trim();
     const email = datos.email.trim().toLowerCase();
     if (!nombre || !email || datos.password.length < 6) {
@@ -87,7 +90,7 @@ export class AuthService {
     const authSecundaria = getAuth(appSecundaria);
     try {
       const credencial = await createUserWithEmailAndPassword(authSecundaria, email, datos.password);
-      const nuevo: Omit<Usuario, 'id'> = { nombre, email, rol: 'juez', creadoEn: Date.now() };
+      const nuevo: Omit<Usuario, 'id'> = { nombre, email, rol: 'juez', creadoEn: Date.now(), periodoIds: [periodoId] };
       await setDoc(doc(db, COLECCION, credencial.user.uid), nuevo);
       return { ok: true };
     } catch (error) {
@@ -118,8 +121,8 @@ export class AuthService {
     return { ok: true };
   }
 
-  eliminarJuez(id: string): void {
-    deleteDoc(doc(db, COLECCION, id));
+  async asignarPeriodosJuez(id: string, periodoIds: string[]): Promise<void> {
+    await updateDoc(doc(db, COLECCION, id), { periodoIds });
   }
 
   private async leerPerfil(uid: string): Promise<Usuario | null> {

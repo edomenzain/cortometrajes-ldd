@@ -1,13 +1,15 @@
-import { Injectable, computed, effect, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { addDoc, collection, deleteDoc, doc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { Periodo } from '../models/periodo.model';
+import { AuthService } from './auth.service';
 
 const COLECCION = 'periodos';
 const CLAVE_SELECCIONADO = 'ldd.periodo-seleccionado';
 
 @Injectable({ providedIn: 'root' })
 export class PeriodosService {
+  private readonly auth = inject(AuthService);
   private readonly _periodos = signal<Periodo[]>([]);
   readonly periodos = this._periodos.asReadonly();
 
@@ -24,7 +26,9 @@ export class PeriodosService {
     return this._periodos().find((p) => p.fechaInicio <= ahora && ahora <= p.fechaFin) ?? this.ordenados()[0];
   });
 
+  /** Solo el admin puede consultar otros periodos; jueces y público siempre ven el periodo activo. */
   readonly seleccionado = computed<Periodo | undefined>(() => {
+    if (!this.auth.esAdmin()) return this.activo();
     const id = this._seleccionadoId();
     const elegido = id ? this._periodos().find((p) => p.id === id) : undefined;
     return elegido ?? this.activo();

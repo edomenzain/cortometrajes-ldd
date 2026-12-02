@@ -13,6 +13,8 @@ export class EvaluacionesService {
   private readonly cortometrajesService = inject(CortometrajesService);
 
   private readonly _evaluaciones = signal<Evaluacion[]>([]);
+  /** Evaluaciones de todos los periodos (sin filtrar por el seleccionado). */
+  readonly todas = this._evaluaciones.asReadonly();
   readonly evaluaciones = computed(() => {
     const periodoId = this.periodos.seleccionado()?.id;
     return this._evaluaciones().filter((e) => e.periodoId === periodoId);
@@ -102,6 +104,11 @@ export class EvaluacionesService {
 
   porJuez(juezId: string): Evaluacion[] {
     return this.evaluacionesUnicas().filter((e) => e.juezId === juezId);
+  }
+
+  /** Periodos (todos, no solo el seleccionado) en los que el juez ya registró evaluaciones. */
+  periodosConEvaluaciones(juezId: string): string[] {
+    return [...new Set(this._evaluaciones().filter((e) => e.juezId === juezId).map((e) => e.periodoId))];
   }
 
   yaEvaluo(juezId: string, cortometrajeId: string): boolean {

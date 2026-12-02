@@ -142,7 +142,9 @@ export class ResultadosPage {
           .map((e) => e.puntuaciones[criterio.id])
           .filter((v): v is number => v !== undefined);
         const promedio = valores.length ? valores.reduce((a, b) => a + b, 0) / valores.length : 0;
-        filas.push({ seccion: seccion.nombre, criterio: criterio.texto, promedio });
+        if (valores.length === 0 && (seccion.archivado || criterio.archivado)) continue;
+        const sufijo = seccion.archivado || criterio.archivado ? ' (archivado)' : '';
+        filas.push({ seccion: seccion.nombre, criterio: `${criterio.texto}${sufijo}`, promedio });
       }
     }
 

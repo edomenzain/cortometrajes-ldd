@@ -15,6 +15,10 @@
         </li>
       }
     </ul>
+  } @else if (!enPeriodo()) {
+    <div class="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground" role="status">
+      No estás asignado como juez en el periodo actual. Si crees que es un error, contacta al administrador.
+    </div>
   } @else if (lista().length === 0) {
     <div class="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
       Todavía no hay cortometrajes registrados.
@@ -30,6 +34,7 @@
                 [src]="videoUrl"
                 title="Video de {{ corto.titulo }}"
                 loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; compute-pressure"
                 allowfullscreen
               ></iframe>
             </div>

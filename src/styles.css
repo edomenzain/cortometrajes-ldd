@@ -3,29 +3,31 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
- * Sistema visual "cartel de festival": tinta casi negra sobre papel cálido,
- * bermellón como único acento. Sin gradientes decorativos ni brillos.
+ * Sistema visual "cartel de festival": azul marino (#001573) como tinta principal
+ * sobre papel frío, verde (#03bb85) como único acento. Sin gradientes decorativos.
+ * --accent es para rellenos/barras; --accent-ink es su versión legible como texto (AA).
  */
 :root {
-  --bg: #f6f4ef;
+  --bg: #f4f6fb;
   --surface: #ffffff;
-  --surface-2: #efece5;
-  --fg: #141210;
-  --muted: #ebe7df;
-  --muted-fg: #625b51;
-  --border: #e0dbd1;
-  --primary: #141210;
-  --primary-content: #f6f4ef;
-  --secondary: #3d3934;
-  --accent: #d6401b;
-  --accent-content: #ffffff;
+  --surface-2: #eaeef7;
+  --fg: #0a1233;
+  --muted: #e6ebf5;
+  --muted-fg: #4d5875;
+  --border: #d8dfec;
+  --primary: #001573;
+  --primary-content: #ffffff;
+  --secondary: #26357a;
+  --accent: #03bb85;
+  --accent-content: #001573;
+  --accent-ink: #007a56;
   --destructive: #be123c;
   --destructive-content: #ffffff;
   --warning: #b45309;
   --warning-content: #78350f;
-  --ring: #d6401b;
-  --shadow-card: 0 1px 0 rgb(20 18 16 / 0.03), 0 1px 3px rgb(20 18 16 / 0.06);
-  --shadow-pop: 0 2px 4px rgb(20 18 16 / 0.04), 0 16px 40px -16px rgb(20 18 16 / 0.22);
+  --ring: #007a56;
+  --shadow-card: 0 1px 0 rgb(0 21 115 / 0.03), 0 1px 3px rgb(0 21 115 / 0.07);
+  --shadow-pop: 0 2px 4px rgb(0 21 115 / 0.04), 0 16px 40px -16px rgb(0 21 115 / 0.25);
   --gradient-hero: none;
   --animate-duration: 480ms;
   --animate-delay: 0ms;
@@ -33,25 +35,26 @@
 }
 
 :root[data-theme='dark'] {
-  --bg: #0f0e0d;
-  --surface: #181715;
-  --surface-2: #201e1b;
-  --fg: #f3efe8;
-  --muted: #26231f;
-  --muted-fg: #a79f93;
-  --border: #302c27;
-  --primary: #f3efe8;
-  --primary-content: #0f0e0d;
-  --secondary: #d6d0c5;
-  --accent: #ff6b3d;
-  --accent-content: #0f0e0d;
+  --bg: #060b1f;
+  --surface: #0c1430;
+  --surface-2: #121c3e;
+  --fg: #eef1fa;
+  --muted: #17214a;
+  --muted-fg: #a3aecd;
+  --border: #222d58;
+  --primary: #8296f5;
+  --primary-content: #001573;
+  --secondary: #c9d1f0;
+  --accent: #03bb85;
+  --accent-content: #001573;
+  --accent-ink: #2fd6a0;
   --destructive: #fb7185;
   --destructive-content: #1a0a0d;
   --warning: #f5b942;
   --warning-content: #fef3c7;
-  --ring: #ff6b3d;
-  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-pop: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 20px 48px -16px rgb(0 0 0 / 0.7);
+  --ring: #2fd6a0;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.45);
+  --shadow-pop: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 20px 48px -16px rgb(0 0 0 / 0.75);
   --gradient-hero: none;
 }
 
@@ -70,6 +73,7 @@
   --color-secondary: var(--secondary);
   --color-accent: var(--accent);
   --color-accent-content: var(--accent-content);
+  --color-accent-ink: var(--accent-ink);
   --color-background: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -209,7 +213,7 @@ body {
 }
 
 .drawer::backdrop {
-  background-color: rgb(10 9 8 / 0);
+  background-color: rgb(2 8 36 / 0);
   backdrop-filter: blur(0);
   transition:
     background-color 360ms ease,
@@ -219,13 +223,13 @@ body {
 }
 
 .drawer[open]::backdrop {
-  background-color: rgb(10 9 8 / 0.5);
+  background-color: rgb(2 8 36 / 0.5);
   backdrop-filter: blur(2px);
 }
 
 @starting-style {
   .drawer[open]::backdrop {
-    background-color: rgb(10 9 8 / 0);
+    background-color: rgb(2 8 36 / 0);
     backdrop-filter: blur(0);
   }
 }
@@ -307,7 +311,7 @@ html:has(.drawer[open]) {
 }
 
 .modal::backdrop {
-  background-color: rgb(10 9 8 / 0);
+  background-color: rgb(2 8 36 / 0);
   backdrop-filter: blur(0);
   transition:
     background-color 320ms ease,
@@ -317,13 +321,13 @@ html:has(.drawer[open]) {
 }
 
 .modal[open]::backdrop {
-  background-color: rgb(10 9 8 / 0.55);
+  background-color: rgb(2 8 36 / 0.55);
   backdrop-filter: blur(2px);
 }
 
 @starting-style {
   .modal[open]::backdrop {
-    background-color: rgb(10 9 8 / 0);
+    background-color: rgb(2 8 36 / 0);
     backdrop-filter: blur(0);
   }
 }

@@ -1,4 +1,4 @@
-const COLORES = ['#f59e0b', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#ec4899'];
+const COLORES = ['#001573', '#03bb85', '#8296f5', '#5ee0b5', '#f5b942', '#ffffff'];
 
 interface Particula {
   x: number;

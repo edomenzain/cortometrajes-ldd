@@ -8,10 +8,17 @@ import { PremiacionesService } from '../../services/premiaciones.service';
 import { VotosPublicosService } from '../../services/votos-publicos.service';
 import { ConfirmService } from '../../shared/confirm.service';
 import { Skeleton } from '../../shared/skeleton';
+import { Icono } from '../../shared/icono';
+import { RouterLink } from '@angular/router';
+import { PeriodosService } from '../../services/periodos.service';
+
+/** Circunferencia del anillo de avance general (r = 52). */
+const CIRCUNFERENCIA_ANILLO = 2 * Math.PI * 52;
 
 interface ProgresoJuez {
   id: string;
   nombre: string;
+  iniciales: string;
   evaluados: number;
   total: number;
   porcentaje: number;
@@ -56,7 +63,7 @@ interface VotoPublicoResultado {
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [Skeleton],
+  imports: [Skeleton, Icono, RouterLink],
   templateUrl: './dashboard-page.html',
 })
 export class DashboardPage {
@@ -68,6 +75,10 @@ export class DashboardPage {
   private readonly premiacionesService = inject(PremiacionesService);
   private readonly votosPublicos = inject(VotosPublicosService);
   private readonly confirmar = inject(ConfirmService);
+  private readonly periodos = inject(PeriodosService);
+
+  protected readonly circunferencia = CIRCUNFERENCIA_ANILLO;
+  protected readonly nombrePeriodo = computed(() => this.periodos.seleccionado()?.nombre ?? null);
 
   protected readonly limpiandoDuplicados = signal(false);
   protected readonly barrasVisibles = signal(false);
@@ -90,7 +101,9 @@ export class DashboardPage {
       this.votosPublicos.cargando(),
   );
 
-  protected readonly totalPremiaciones = computed(() => this.premiacionesService.premiaciones().length);
+  protected readonly totalPremiaciones = computed(
+    () => this.premiacionesService.premiaciones().length,
+  );
 
   protected readonly totalVotosPublico = this.votosPublicos.totalVotos;
 
@@ -138,7 +151,9 @@ export class DashboardPage {
               return valores.length ? valores.reduce((a, b) => a + b, 0) / valores.length : null;
             })
             .filter((valor): valor is number => valor !== null);
-          const promedio = promedios.length ? promedios.reduce((a, b) => a + b, 0) / promedios.length : 0;
+          const promedio = promedios.length
+            ? promedios.reduce((a, b) => a + b, 0) / promedios.length
+            : 0;
           return { titulo: corto.titulo, promedio, totalEvaluaciones: promedios.length };
         })
         .sort((a, b) => b.promedio - a.promedio);
@@ -164,6 +179,45 @@ export class DashboardPage {
     return esperado === 0 ? 0 : Math.round((this.totalRealizado() / esperado) * 100);
   });
 
+  /** Desplazamiento del trazo del anillo; arranca vacío y se llena al terminar de cargar. */
+  protected readonly desplazamientoAnillo = computed(() => {
+    const porcentaje = this.barrasVisibles() ? Math.min(this.porcentajeGeneral(), 100) : 0;
+    return CIRCUNFERENCIA_ANILLO * (1 - porcentaje / 100);
+  });
+
+  protected readonly indicadores = computed(() => [
+    { etiqueta: 'Jueces', valor: this.totalJueces(), icono: 'gavel', ruta: '/jueces' },
+    {
+      etiqueta: 'Cortometrajes',
+      valor: this.totalCortos(),
+      icono: 'movie',
+      ruta: '/cortometrajes',
+    },
+    {
+      etiqueta: 'Evaluaciones',
+      valor: this.totalRealizado(),
+      icono: 'fact_check',
+      ruta: '/resultados',
+    },
+    {
+      etiqueta: 'Votos del público',
+      valor: this.totalVotosPublico(),
+      icono: 'how_to_vote',
+      ruta: '/votacion-publico',
+    },
+  ]);
+
+  protected readonly juecesCompletos = computed(
+    () => this.porJuez().filter((juez) => juez.total > 0 && juez.evaluados >= juez.total).length,
+  );
+
+  protected readonly cortosCompletos = computed(
+    () =>
+      this.porCortometraje().filter(
+        (corto) => corto.totalJueces > 0 && corto.evaluadoPor >= corto.totalJueces,
+      ).length,
+  );
+
   protected readonly porJuez = computed<ProgresoJuez[]>(() => {
     const cortos = this.totalCortos();
     return this.jueces
@@ -173,9 +227,15 @@ export class DashboardPage {
         return {
           id: juez.id,
           nombre: juez.nombre,
+          iniciales: juez.nombre
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((parte) => parte[0]!.toUpperCase())
+            .join(''),
           evaluados,
           total: cortos,
-          porcentaje: cortos === 0 ? 0 : Math.round((evaluados / cortos) * 100),
+          porcentaje: cortos === 0 ? 0 : Math.min(100, Math.round((evaluados / cortos) * 100)),
         };
       })
       .sort((a, b) => b.porcentaje - a.porcentaje);
@@ -191,13 +251,15 @@ export class DashboardPage {
           const valores = Object.values(e.puntuaciones);
           return valores.length ? valores.reduce((a, b) => a + b, 0) / valores.length : 0;
         });
-        const promedio = promedios.length ? promedios.reduce((a, b) => a + b, 0) / promedios.length : 0;
+        const promedio = promedios.length
+          ? promedios.reduce((a, b) => a + b, 0) / promedios.length
+          : 0;
         return {
           id: corto.id,
           titulo: corto.titulo,
           evaluadoPor: propias.length,
           totalJueces: jueces,
-          porcentaje: jueces === 0 ? 0 : Math.round((propias.length / jueces) * 100),
+          porcentaje: jueces === 0 ? 0 : Math.min(100, Math.round((propias.length / jueces) * 100)),
           promedio,
         };
       })
@@ -249,8 +311,14 @@ export class DashboardPage {
       .map((evaluacion) => ({
         id: evaluacion.id,
         jurado: evaluacion.jurado,
-        cortometraje: this.cortometrajes.porId(evaluacion.cortometrajeId)?.titulo ?? 'Cortometraje eliminado',
-        fecha: new Date(evaluacion.creadoEn).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }),
+        cortometraje:
+          this.cortometrajes.porId(evaluacion.cortometrajeId)?.titulo ?? 'Cortometraje eliminado',
+        fecha: new Date(evaluacion.creadoEn).toLocaleString('es-MX', {
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
       })),
   );
 }

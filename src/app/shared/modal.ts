@@ -27,7 +27,7 @@ let siguienteId = 0;
       >
         <div>
           @if (etiqueta()) {
-            <p class="font-mono text-xs font-semibold tracking-widest text-accent uppercase">
+            <p class="font-mono text-xs font-semibold tracking-widest text-accent-ink uppercase">
               {{ etiqueta() }}
             </p>
           }

@@ -1,7 +1,7 @@
-<div class="flex flex-col gap-8">
+<div class="animate__animated animate__fadeInUp flex flex-col gap-8">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h1 class="text-2xl font-semibold tracking-tight text-foreground">Panel de evaluaciones</h1>
+      <h1 class="titulo-pagina text-3xl font-bold text-foreground sm:text-4xl">Panel de evaluaciones</h1>
       <p class="mt-1 text-sm text-muted-foreground">Avance de los jueces y los cortometrajes, actualizado en tiempo real.</p>
     </div>
     <div class="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted-foreground">
@@ -33,26 +33,31 @@
       }
     </div>
   } @else {
-  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-    <div class="rounded-2xl border border-border bg-surface p-5 card-shadow">
-      <p class="text-sm text-muted-foreground">Jueces registrados</p>
-      <p class="mt-2 text-3xl font-bold text-foreground">{{ totalJueces() }}</p>
+  <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+    <div class="animate__animated animate__fadeInUp flex flex-col justify-between gap-3 rounded-2xl border border-border bg-surface p-4 card-shadow sm:p-5" style="animation-delay: 0ms">
+      <p class="font-mono text-[11px] tracking-widest uppercase text-muted-foreground">Jueces</p>
+      <p class="font-display text-4xl leading-none font-bold tracking-tight text-foreground tabular-nums">{{ totalJueces() }}</p>
     </div>
-    <div class="rounded-2xl border border-border bg-surface p-5 card-shadow">
-      <p class="text-sm text-muted-foreground">Cortometrajes</p>
-      <p class="mt-2 text-3xl font-bold text-foreground">{{ totalCortos() }}</p>
+    <div class="animate__animated animate__fadeInUp flex flex-col justify-between gap-3 rounded-2xl border border-border bg-surface p-4 card-shadow sm:p-5" style="animation-delay: 50ms">
+      <p class="font-mono text-[11px] tracking-widest uppercase text-muted-foreground">Cortometrajes</p>
+      <p class="font-display text-4xl leading-none font-bold tracking-tight text-foreground tabular-nums">{{ totalCortos() }}</p>
     </div>
-    <div class="rounded-2xl border border-border bg-surface p-5 card-shadow">
-      <p class="text-sm text-muted-foreground">Evaluaciones registradas</p>
-      <p class="mt-2 text-3xl font-bold text-foreground">{{ totalRealizado() }} <span class="text-base font-normal text-muted-foreground">/ {{ totalEsperado() }}</span></p>
+    <div class="animate__animated animate__fadeInUp flex flex-col justify-between gap-3 rounded-2xl border border-border bg-surface p-4 card-shadow sm:p-5" style="animation-delay: 100ms">
+      <p class="font-mono text-[11px] tracking-widest uppercase text-muted-foreground">Evaluaciones</p>
+      <p class="font-display text-4xl leading-none font-bold tracking-tight text-foreground tabular-nums">{{ totalRealizado() }}<span class="ml-1 font-sans text-base font-normal tracking-normal text-muted-foreground">/ {{ totalEsperado() }}</span></p>
     </div>
-    <div class="rounded-2xl border border-border bg-surface p-5 card-shadow">
-      <p class="text-sm text-muted-foreground">Votos del público</p>
-      <p class="mt-2 text-3xl font-bold text-foreground">{{ totalVotosPublico() }}</p>
+    <div class="animate__animated animate__fadeInUp flex flex-col justify-between gap-3 rounded-2xl border border-border bg-surface p-4 card-shadow sm:p-5" style="animation-delay: 150ms">
+      <p class="font-mono text-[11px] tracking-widest uppercase text-muted-foreground">Votos público</p>
+      <p class="font-display text-4xl leading-none font-bold tracking-tight text-foreground tabular-nums">{{ totalVotosPublico() }}</p>
     </div>
-    <div class="rounded-2xl border border-accent bg-accent/5 p-5 card-shadow">
-      <p class="text-sm text-muted-foreground">Avance general</p>
-      <p class="mt-2 text-3xl font-bold text-foreground">{{ porcentajeGeneral() }}%</p>
+    <div class="animate__animated animate__fadeInUp col-span-2 flex flex-col justify-between gap-3 rounded-2xl bg-primary p-4 text-primary-content card-shadow sm:p-5 lg:col-span-1" style="animation-delay: 200ms">
+      <p class="font-mono text-[11px] tracking-widest uppercase opacity-70">Avance general</p>
+      <div class="flex flex-col gap-2.5">
+        <p class="font-display text-4xl leading-none font-bold tracking-tight tabular-nums">{{ porcentajeGeneral() }}<span class="opacity-60">%</span></p>
+        <div class="h-1 overflow-hidden rounded-full bg-primary-content/15" aria-hidden="true">
+          <div class="h-full rounded-full bg-accent transition-[width] duration-700 ease-out" [style.width.%]="porcentajeGeneral()"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -116,7 +121,7 @@
       <ul class="flex flex-col gap-4">
         @for (v of votosPublicoResultados(); track v.cortometrajeId; let i = $index) {
           <li
-            class="flex animate-rise items-center gap-3 rounded-xl p-2 transition-colors duration-200"
+            class="flex animate__animated animate__fadeInUp items-center gap-3 rounded-xl p-2 transition-colors duration-200"
             [class]="i === 0 && v.votos > 0 ? 'bg-accent/5' : ''"
             [style.animation-delay.ms]="i * 70"
           >
@@ -124,11 +129,11 @@
               class="relative flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold"
               [class]="
                 i === 0 && v.votos > 0
-                  ? 'animate-pulse-ring bg-gradient-to-br from-amber-300 to-amber-500 text-amber-950'
+                  ? 'animate-pulse-ring bg-amber-400 text-amber-950'
                   : i === 1 && v.votos > 0
-                    ? 'bg-gradient-to-br from-slate-300 to-slate-400 text-slate-800'
+                    ? 'bg-stone-300 text-stone-800'
                     : i === 2 && v.votos > 0
-                      ? 'bg-gradient-to-br from-orange-300 to-orange-500 text-orange-950'
+                      ? 'bg-orange-300 text-orange-950'
                       : 'bg-muted text-muted-foreground'
               "
             >
@@ -153,8 +158,8 @@
                 [attr.aria-valuemax]="totalVotosPublico()"
               >
                 <div
-                  class="h-full rounded-full bg-gradient-to-r transition-[width] duration-700 ease-out"
-                  [class]="i === 0 && v.votos > 0 ? 'from-amber-400 to-accent shadow-[0_0_10px_-1px_var(--color-accent)]' : 'from-primary to-primary'"
+                  class="h-full rounded-full transition-[width] duration-700 ease-out"
+                  [class]="i === 0 && v.votos > 0 ? 'bg-accent' : 'bg-primary'"
                   [style.width.%]="barrasVisibles() ? v.porcentaje : 0"
                   [style.transition-delay.ms]="i * 70"
                 ></div>

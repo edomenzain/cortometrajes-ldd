@@ -1,16 +1,151 @@
-<div class="flex flex-col gap-8">
-  <div>
-    <h1 class="text-2xl font-semibold tracking-tight text-foreground">Periodos</h1>
-    <p class="mt-1 text-sm text-muted-foreground">
-      Cada convocatoria (edición anual) vive en su propio periodo con fecha de inicio y fin. Cortometrajes,
-      formulario, premiaciones, jueces, evaluaciones y votación se guardan por separado en cada uno. Jueces y
-      público siempre ven el periodo activo por fecha.
-    </p>
-  </div>
+<div class="animate__animated animate__fadeInUp flex flex-col gap-8">
+  <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="titulo-pagina text-3xl font-bold text-foreground sm:text-4xl">Periodos</h1>
+      <p class="mt-1 max-w-prose text-sm text-muted-foreground">
+        Cada convocatoria (edición anual) vive en su propio periodo con fecha de inicio y fin.
+        Cortometrajes, formulario, premiaciones, jueces, evaluaciones y votación se guardan por
+        separado en cada uno. Jueces y público siempre ven el periodo activo por fecha.
+      </p>
+    </div>
+    <button
+      type="button"
+      (click)="abrirNuevo()"
+      aria-haspopup="dialog"
+      class="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <app-icono nombre="add" class="text-[20px]" />
+      Nuevo periodo
+    </button>
+  </header>
 
+  @if (cargando()) {
+    <ul class="flex flex-col gap-3" aria-hidden="true">
+      @for (i of filasEsqueleto; track i) {
+        <li
+          class="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-5 card-shadow"
+        >
+          <app-skeleton clase="h-5 w-1/3" />
+          <app-skeleton clase="h-8 w-40" />
+        </li>
+      }
+    </ul>
+  } @else if (lista().length === 0) {
+    <div
+      class="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border px-6 py-14 text-center"
+    >
+      <span
+        class="flex size-14 items-center justify-center rounded-full bg-muted text-muted-foreground"
+      >
+        <app-icono nombre="date_range" class="text-[28px]" />
+      </span>
+      <div>
+        <p class="font-semibold text-foreground">Todavía no hay periodos</p>
+        <p class="mt-1 text-sm text-muted-foreground">
+          Crea el primero para empezar a registrar cortometrajes.
+        </p>
+      </div>
+      <button
+        type="button"
+        (click)="abrirNuevo()"
+        aria-haspopup="dialog"
+        class="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-border px-5 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <app-icono nombre="add" class="text-[20px]" />
+        Agregar periodo
+      </button>
+    </div>
+  } @else {
+    <ul class="flex flex-col gap-3">
+      @for (periodo of lista(); track periodo.id) {
+        <li
+          class="animate__animated animate__fadeInUp flex flex-col gap-4 rounded-2xl border bg-surface p-5 card-shadow sm:flex-row sm:items-center sm:justify-between"
+          [class.border-accent]="periodo.id === seleccionadoId()"
+          [class.border-border]="periodo.id !== seleccionadoId()"
+          [style.animation-delay.ms]="$index * 45"
+        >
+          <div class="flex items-start gap-4">
+            <span
+              class="flex size-11 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
+            >
+              <app-icono nombre="calendar_month" class="text-[22px]" />
+            </span>
+            <div class="flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-lg font-semibold text-foreground">{{ periodo.nombre }}</h2>
+                @if (periodo.id === activoId()) {
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
+                  >
+                    <app-icono nombre="radio_button_checked" class="text-[14px]" />
+                    Activo hoy
+                  </span>
+                }
+                @if (periodo.id === seleccionadoId()) {
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent"
+                  >
+                    <app-icono nombre="visibility" class="text-[14px]" />
+                    En uso por todos
+                  </span>
+                }
+              </div>
+              <p class="font-mono text-sm text-muted-foreground">
+                {{ formatearFecha(periodo.fechaInicio) }} – {{ formatearFecha(periodo.fechaFin) }}
+              </p>
+            </div>
+          </div>
+
+          <div
+            class="flex shrink-0 items-center justify-end gap-1 border-t border-border pt-3 sm:border-0 sm:pt-0"
+          >
+            @if (periodo.id !== seleccionadoId()) {
+              <button
+                type="button"
+                (click)="seleccionar(periodo.id)"
+                class="mr-1 inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <app-icono nombre="visibility" class="text-[18px]" />
+                Usar este periodo
+              </button>
+            }
+            <button
+              type="button"
+              (click)="editar(periodo.id)"
+              aria-haspopup="dialog"
+              [attr.aria-label]="'Editar periodo ' + periodo.nombre"
+              title="Editar"
+              class="inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <app-icono nombre="edit" class="text-[20px]" />
+            </button>
+            <button
+              type="button"
+              (click)="eliminar(periodo.id, periodo.nombre)"
+              [attr.aria-label]="'Eliminar periodo ' + periodo.nombre"
+              title="Eliminar"
+              class="inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-destructive/10 hover:text-destructive focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <app-icono nombre="delete" class="text-[20px]" />
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+<app-modal
+  #modal
+  ancho="angosto"
+  [titulo]="editandoId() ? 'Editar periodo' : 'Agregar periodo'"
+  [etiqueta]="editandoId() ? 'Edición' : 'Nuevo registro'"
+>
   <form
+    id="form-periodo"
     (submit)="$event.preventDefault(); guardar()"
-    class="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-6 card-shadow"
+    novalidate
+    class="flex flex-col gap-4"
   >
     <div class="flex flex-col gap-1.5">
       <label for="nombre" class="text-sm font-medium text-foreground">
@@ -22,6 +157,7 @@
         placeholder="Ej. Edición 2026"
         [formField]="f.nombre"
         autocomplete="off"
+        autofocus
         class="h-11 rounded-md border border-border bg-background px-3 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       />
       @if (f.nombre().touched() && f.nombre().errors().length > 0) {
@@ -64,149 +200,23 @@
     @if (errorRango()) {
       <app-field-error>{{ errorRango() }}</app-field-error>
     }
-
-    <button
-      type="submit"
-      class="mt-1 inline-flex h-11 w-fit cursor-pointer items-center justify-center rounded-md bg-primary px-5 text-sm font-semibold text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      Agregar periodo
-    </button>
   </form>
 
-  @if (cargando()) {
-    <ul class="flex flex-col gap-3" aria-hidden="true">
-      @for (i of filasEsqueleto; track i) {
-        <li class="flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-5 card-shadow">
-          <app-skeleton clase="h-5 w-1/3" />
-          <app-skeleton clase="h-8 w-40" />
-        </li>
-      }
-    </ul>
-  } @else if (lista().length === 0) {
-    <div class="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-      Todavía no hay periodos registrados.
-    </div>
-  } @else {
-    <ul class="flex flex-col gap-3">
-      @for (periodo of lista(); track periodo.id) {
-        <li class="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 card-shadow">
-          @if (editandoId() === periodo.id) {
-            <form
-              (submit)="$event.preventDefault(); guardarEdicion(periodo.id)"
-              class="flex flex-col gap-3"
-            >
-              <div class="flex flex-col gap-1.5">
-                <label [attr.for]="'editar-nombre-' + periodo.id" class="text-sm font-medium text-foreground">
-                  Nombre <span class="text-destructive" aria-hidden="true">*</span>
-                </label>
-                <input
-                  [id]="'editar-nombre-' + periodo.id"
-                  type="text"
-                  [formField]="fEdicion.nombre"
-                  autocomplete="off"
-                  class="h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                />
-                @if (fEdicion.nombre().touched() && fEdicion.nombre().errors().length > 0) {
-                  <app-field-error>El nombre es obligatorio.</app-field-error>
-                }
-              </div>
-
-              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div class="flex flex-col gap-1.5">
-                  <label [attr.for]="'editar-inicio-' + periodo.id" class="text-sm font-medium text-foreground">
-                    Fecha de inicio <span class="text-destructive" aria-hidden="true">*</span>
-                  </label>
-                  <input
-                    [id]="'editar-inicio-' + periodo.id"
-                    type="date"
-                    [formField]="fEdicion.fechaInicio"
-                    class="h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  />
-                </div>
-                <div class="flex flex-col gap-1.5">
-                  <label [attr.for]="'editar-fin-' + periodo.id" class="text-sm font-medium text-foreground">
-                    Fecha de fin <span class="text-destructive" aria-hidden="true">*</span>
-                  </label>
-                  <input
-                    [id]="'editar-fin-' + periodo.id"
-                    type="date"
-                    [formField]="fEdicion.fechaFin"
-                    class="h-10 rounded-md border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  />
-                </div>
-              </div>
-
-              @if (errorRangoEdicion()) {
-                <app-field-error>{{ errorRangoEdicion() }}</app-field-error>
-              }
-
-              <div class="flex items-center gap-2">
-                <button
-                  type="submit"
-                  class="inline-flex h-9 cursor-pointer items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  Guardar
-                </button>
-                <button
-                  type="button"
-                  (click)="cancelarEdicion()"
-                  class="inline-flex h-9 cursor-pointer items-center justify-center rounded-md px-4 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  Cancelar
-                </button>
-              </div>
-            </form>
-          } @else {
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex flex-col gap-0.5">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="font-semibold text-foreground">{{ periodo.nombre }}</h2>
-                  @if (periodo.id === activoId()) {
-                    <span class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">Activo hoy</span>
-                  }
-                  @if (periodo.id === seleccionadoId()) {
-                    <span class="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">Viendo</span>
-                  }
-                </div>
-                <p class="text-sm text-muted-foreground">
-                  {{ formatearFecha(periodo.fechaInicio) }} – {{ formatearFecha(periodo.fechaFin) }}
-                </p>
-              </div>
-              <div class="flex shrink-0 items-center gap-1.5">
-                @if (periodo.id !== seleccionadoId()) {
-                  <button
-                    type="button"
-                    (click)="seleccionar(periodo.id)"
-                    class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md px-3 text-sm font-medium text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                  >
-                    Ver este periodo
-                  </button>
-                }
-                <button
-                  type="button"
-                  (click)="editar(periodo.id)"
-                  class="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-accent transition-colors duration-150 hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-4" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z" />
-                  </svg>
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  (click)="eliminar(periodo.id, periodo.nombre)"
-                  class="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-destructive transition-colors duration-150 hover:bg-destructive/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-4" aria-hidden="true">
-                    <path d="M4 6h16M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6m2 0-.7 12.6A2 2 0 0 1 14.3 20.5H9.7a2 2 0 0 1-2-1.9L7 6" />
-                  </svg>
-                  Eliminar
-                </button>
-              </div>
-            </div>
-          }
-        </li>
-      }
-    </ul>
-  }
-</div>
+  <button
+    pie
+    type="button"
+    (click)="modal.cerrar()"
+    class="inline-flex h-11 cursor-pointer items-center justify-center rounded-md px-5 text-sm font-semibold text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  >
+    Cancelar
+  </button>
+  <button
+    pie
+    type="submit"
+    form="form-periodo"
+    class="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-content transition-colors duration-150 hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  >
+    <app-icono nombre="check" class="text-[20px]" />
+    {{ editandoId() ? 'Guardar cambios' : 'Agregar periodo' }}
+  </button>
+</app-modal>

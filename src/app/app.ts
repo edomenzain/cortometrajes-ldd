@@ -1,18 +1,46 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import {
+  NavigationStart,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthService } from './services/auth.service';
 import { PeriodosService } from './services/periodos.service';
 import { TemaService } from './services/tema.service';
 import { ConfirmDialog } from './shared/confirm-dialog';
+import { Icono } from './shared/icono';
+
+interface EnlaceMenu {
+  ruta: string;
+  etiqueta: string;
+  icono: string;
+  orden: number;
+}
+
+interface GrupoMenu {
+  titulo: string;
+  enlaces: EnlaceMenu[];
+}
+
+/** Ancho a partir del cual el menú queda fijo como barra lateral (Tailwind `lg`). */
+const CONSULTA_ESCRITORIO = '(min-width: 64rem)';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ConfirmDialog],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, ConfirmDialog, Icono],
   templateUrl: './app.html',
-  host: {
-    '(document:click)': 'cerrarMenuUsuario()',
-  },
 })
 export class App {
   protected readonly auth = inject(AuthService);
@@ -20,8 +48,11 @@ export class App {
   protected readonly periodos = inject(PeriodosService);
   private readonly router = inject(Router);
 
-  protected readonly menuMovilAbierto = signal(false);
-  protected readonly menuUsuarioAbierto = signal(false);
+  private readonly drawer = viewChild<ElementRef<HTMLDialogElement>>('drawer');
+  protected readonly drawerAbierto = signal(false);
+
+  /** Hay menú lateral solo con sesión iniciada (login y /votar quedan sin él). */
+  protected readonly conMenu = computed(() => this.grupos().length > 0);
 
   protected readonly iniciales = computed(() => {
     const nombre = this.auth.usuarioActual()?.nombre ?? '';
@@ -33,41 +64,78 @@ export class App {
       .join('');
   });
 
-  protected readonly enlaces = computed(() => {
+  protected readonly grupos = computed<GrupoMenu[]>(() => {
+    let grupos: { titulo: string; enlaces: Omit<EnlaceMenu, 'orden'>[] }[] = [];
     if (this.auth.esAdmin()) {
-      return [
-        { ruta: '/dashboard', etiqueta: 'Panel' },
-        { ruta: '/cortometrajes', etiqueta: 'Cortometrajes' },
-        { ruta: '/formulario', etiqueta: 'Formulario de evaluación' },
-        { ruta: '/premiaciones', etiqueta: 'Premiaciones' },
-        { ruta: '/votacion-publico', etiqueta: 'Votación del público' },
-        { ruta: '/resultados', etiqueta: 'Resultados' },
+      grupos = [
+        {
+          titulo: 'General',
+          enlaces: [
+            { ruta: '/dashboard', etiqueta: 'Panel', icono: 'space_dashboard' },
+            { ruta: '/cortometrajes', etiqueta: 'Cortometrajes', icono: 'movie' },
+            { ruta: '/formulario', etiqueta: 'Formulario de evaluación', icono: 'checklist' },
+            { ruta: '/resultados', etiqueta: 'Resultados', icono: 'leaderboard' },
+          ],
+        },
+        {
+          titulo: 'Premios y público',
+          enlaces: [
+            { ruta: '/premiaciones', etiqueta: 'Premiaciones', icono: 'emoji_events' },
+            { ruta: '/votacion-publico', etiqueta: 'Votación del público', icono: 'how_to_vote' },
+          ],
+        },
+        {
+          titulo: 'Administración',
+          enlaces: [
+            { ruta: '/periodos', etiqueta: 'Periodos', icono: 'date_range' },
+            { ruta: '/jueces', etiqueta: 'Jueces', icono: 'groups' },
+          ],
+        },
+      ];
+    } else if (this.auth.esJuez()) {
+      grupos = [
+        {
+          titulo: 'Jurado',
+          enlaces: [{ ruta: '/evaluar', etiqueta: 'Evaluar', icono: 'rate_review' }],
+        },
       ];
     }
-    if (this.auth.esJuez()) {
-      return [{ ruta: '/evaluar', etiqueta: 'Evaluar' }];
-    }
-    return [];
+
+    let orden = 0;
+    return grupos.map((grupo) => ({
+      titulo: grupo.titulo,
+      enlaces: grupo.enlaces.map((enlace) => ({ ...enlace, orden: orden++ })),
+    }));
   });
 
   constructor() {
-    this.router.events.pipe(filter((evento) => evento instanceof NavigationStart)).subscribe(() => {
-      this.menuMovilAbierto.set(false);
-      this.menuUsuarioAbierto.set(false);
-    });
+    this.router.events
+      .pipe(filter((evento) => evento instanceof NavigationStart))
+      .subscribe(() => this.cerrarDrawer());
+
+    // Al pasar a escritorio el drawer modal sobra: la barra lateral ya es visible.
+    const escritorio = matchMedia(CONSULTA_ESCRITORIO);
+    const alCambiar = (evento: MediaQueryListEvent) => {
+      if (evento.matches) this.cerrarDrawer();
+    };
+    escritorio.addEventListener('change', alCambiar);
+    inject(DestroyRef).onDestroy(() => escritorio.removeEventListener('change', alCambiar));
   }
 
-  protected alternarMenuMovil(): void {
-    this.menuMovilAbierto.update((abierto) => !abierto);
+  protected abrirDrawer(): void {
+    const dialogo = this.drawer()?.nativeElement;
+    if (!dialogo || dialogo.open) return;
+    dialogo.showModal();
+    this.drawerAbierto.set(true);
   }
 
-  protected alternarMenuUsuario(evento: MouseEvent): void {
-    evento.stopPropagation();
-    this.menuUsuarioAbierto.update((abierto) => !abierto);
+  protected cerrarDrawer(): void {
+    this.drawer()?.nativeElement.close();
   }
 
-  protected cerrarMenuUsuario(): void {
-    this.menuUsuarioAbierto.set(false);
+  /** Clic fuera del panel: el objetivo es el propio <dialog> (zona del backdrop). */
+  protected clicEnDrawer(evento: MouseEvent): void {
+    if (evento.target === this.drawer()?.nativeElement) this.cerrarDrawer();
   }
 
   protected cambiarPeriodo(evento: Event): void {
@@ -76,6 +144,7 @@ export class App {
   }
 
   protected async cerrarSesion(): Promise<void> {
+    this.cerrarDrawer();
     await this.auth.cerrarSesion();
     this.router.navigateByUrl('/login');
   }

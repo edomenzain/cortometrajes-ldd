@@ -5,7 +5,7 @@ import { Component, computed, input, output, signal } from '@angular/core';
   template: `
     <div class="flex flex-col gap-2">
       <div
-        class="flex flex-wrap items-center gap-1.5"
+        class="flex flex-wrap items-center gap-1 sm:gap-1.5"
         role="radiogroup"
         [attr.aria-label]="etiqueta()"
         (mouseleave)="previsualizacion.set(null)"
@@ -20,7 +20,7 @@ import { Component, computed, input, output, signal } from '@angular/core';
             (mouseenter)="previsualizacion.set(n)"
             (focus)="previsualizacion.set(n)"
             (blur)="previsualizacion.set(null)"
-            class="flex size-9 cursor-pointer items-center justify-center rounded-md transition-transform duration-100 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            class="flex size-10 cursor-pointer items-center justify-center rounded-md transition-[scale] duration-100 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             [class]="n === 0 && (valor() === 0 || previsualizacion() === 0) ? 'text-red-500 ring-1 ring-inset ring-red-500 rounded-full' : n <= nivelMostrado() ? colorNivel() : 'text-muted-foreground/40'"
           >
             @if (n === 0) {

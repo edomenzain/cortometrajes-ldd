@@ -2,52 +2,68 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/*
+ * Sistema visual "cartel de festival": tinta casi negra sobre papel cálido,
+ * bermellón como único acento. Sin gradientes decorativos ni brillos.
+ */
 :root {
-  --bg: #fafafb;
+  --bg: #f6f4ef;
   --surface: #ffffff;
-  --surface-2: #f4f4f7;
-  --fg: #0f172a;
-  --muted: #f1f3f5;
-  --muted-fg: #64748b;
-  --border: #e4e7eb;
-  --primary: #4f46e5;
-  --primary-content: #ffffff;
-  --secondary: #2563eb;
-  --accent: #059669;
+  --surface-2: #efece5;
+  --fg: #141210;
+  --muted: #ebe7df;
+  --muted-fg: #625b51;
+  --border: #e0dbd1;
+  --primary: #141210;
+  --primary-content: #f6f4ef;
+  --secondary: #3d3934;
+  --accent: #d6401b;
   --accent-content: #ffffff;
-  --destructive: #dc2626;
+  --destructive: #be123c;
   --destructive-content: #ffffff;
-  --warning: #d97706;
+  --warning: #b45309;
   --warning-content: #78350f;
-  --ring: #4f46e5;
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
-  --gradient-hero: linear-gradient(135deg, #eef2ff 0%, #fafafb 60%);
+  --ring: #d6401b;
+  --shadow-card: 0 1px 0 rgb(20 18 16 / 0.03), 0 1px 3px rgb(20 18 16 / 0.06);
+  --shadow-pop: 0 2px 4px rgb(20 18 16 / 0.04), 0 16px 40px -16px rgb(20 18 16 / 0.22);
+  --gradient-hero: none;
+  --animate-duration: 480ms;
+  --animate-delay: 0ms;
+  --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root[data-theme='dark'] {
-  --bg: #0b0b0f;
-  --surface: #15151c;
-  --surface-2: #1c1c25;
-  --fg: #f5f5f7;
-  --muted: #1f1f29;
-  --muted-fg: #a1a1ad;
-  --border: #2a2a36;
-  --primary: #8b7cff;
-  --primary-content: #0b0b0f;
-  --secondary: #7dd3fc;
-  --accent: #f5b942;
-  --accent-content: #0b0b0f;
-  --destructive: #f87171;
-  --destructive-content: #1a0a0a;
+  --bg: #0f0e0d;
+  --surface: #181715;
+  --surface-2: #201e1b;
+  --fg: #f3efe8;
+  --muted: #26231f;
+  --muted-fg: #a79f93;
+  --border: #302c27;
+  --primary: #f3efe8;
+  --primary-content: #0f0e0d;
+  --secondary: #d6d0c5;
+  --accent: #ff6b3d;
+  --accent-content: #0f0e0d;
+  --destructive: #fb7185;
+  --destructive-content: #1a0a0d;
   --warning: #f5b942;
   --warning-content: #fef3c7;
-  --ring: #8b7cff;
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px -12px rgb(0 0 0 / 0.55);
-  --gradient-hero: linear-gradient(135deg, #191933 0%, #0b0b0f 60%);
+  --ring: #ff6b3d;
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-pop: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 20px 48px -16px rgb(0 0 0 / 0.7);
+  --gradient-hero: none;
 }
 
 @theme inline {
   --font-sans: 'Montserrat', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+  /* Etiquetas y cifras: Montserrat con dígitos tabulares (ver .font-mono abajo) */
+  --font-mono: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-md: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
 
   --color-primary: var(--primary);
   --color-primary-content: var(--primary-content);
@@ -70,6 +86,7 @@
 
 html {
   color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html[data-theme='dark'] {
@@ -81,29 +98,371 @@ body {
   color: var(--color-foreground);
   font-family: var(--font-sans);
   min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h1 {
+    letter-spacing: -0.035em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+
+  button,
+  a,
+  [role='button'],
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  /* Respuesta táctil sutil al presionar botones */
+  button:not(:disabled):active {
+    scale: 0.97;
+  }
+
+  button {
+    transition-property: color, background-color, border-color, opacity, scale, translate;
+  }
+}
+
+@layer components {
+  /* Iconos de Google Material Symbols Rounded (fuente cargada en index.html) */
+  .icono {
+    font-family: 'Material Symbols Rounded';
+    font-weight: normal;
+    font-style: normal;
+    font-size: 1.25rem;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    overflow: hidden;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    user-select: none;
+    font-feature-settings: 'liga';
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: 'FILL' 0;
+    transition: font-variation-settings 200ms ease;
+  }
+
+  .icono-relleno {
+    font-variation-settings: 'FILL' 1;
+  }
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Drawer de navegación (móvil/tablet): <dialog> nativo deslizable ---- */
+.drawer {
+  margin: 0;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: min(20rem, 86vw);
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: none;
+  border-inline-end: 1px solid var(--border);
+  background-color: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--shadow-pop);
+  translate: -100% 0;
+  transition:
+    translate 360ms var(--ease-salida),
+    overlay 360ms allow-discrete,
+    display 360ms allow-discrete;
+}
+
+.drawer[open] {
+  translate: 0 0;
+}
+
+@starting-style {
+  .drawer[open] {
+    translate: -100% 0;
+  }
+}
+
+.drawer::backdrop {
+  background-color: rgb(10 9 8 / 0);
+  backdrop-filter: blur(0);
+  transition:
+    background-color 360ms ease,
+    backdrop-filter 360ms ease,
+    overlay 360ms allow-discrete,
+    display 360ms allow-discrete;
+}
+
+.drawer[open]::backdrop {
+  background-color: rgb(10 9 8 / 0.5);
+  backdrop-filter: blur(2px);
+}
+
+@starting-style {
+  .drawer[open]::backdrop {
+    background-color: rgb(10 9 8 / 0);
+    backdrop-filter: blur(0);
+  }
+}
+
+/* Enlaces entran escalonados cada vez que se abre (el dialog pasa de display:none a block) */
+.drawer[open] .drawer-item {
+  animation: fadeInLeft 420ms var(--ease-salida) both;
+  animation-delay: calc(var(--orden, 0) * 30ms + 90ms);
+}
+
+html:has(.drawer[open]) {
+  overflow: hidden;
+}
+
+/* ---- Modal de formulario: <dialog> nativo. Hoja inferior en móvil, centrado en sm+ ---- */
+.modal {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 1rem 1rem 0 0;
+  background-color: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--shadow-pop);
+  opacity: 0;
+  translate: 0 100%;
+  transition:
+    translate 320ms var(--ease-salida),
+    scale 320ms var(--ease-salida),
+    opacity 200ms ease,
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+}
+
+.modal[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  translate: 0 0;
+}
+
+@starting-style {
+  .modal[open] {
+    opacity: 0;
+    translate: 0 100%;
+  }
+}
+
+@media (min-width: 40rem) {
+  .modal {
+    margin: auto;
+    width: min(44rem, calc(100% - 3rem));
+    max-height: min(90dvh, 56rem);
+    border-bottom: 1px solid var(--border);
+    border-radius: 1rem;
+    translate: 0 0.75rem;
+    scale: 0.98;
+  }
+
+  .modal.modal-angosto {
+    width: min(30rem, calc(100% - 3rem));
+  }
+
+  .modal[open] {
+    translate: 0 0;
+    scale: 1;
+  }
+
+  @starting-style {
+    .modal[open] {
+      opacity: 0;
+      translate: 0 0.75rem;
+      scale: 0.98;
+    }
+  }
+}
+
+.modal::backdrop {
+  background-color: rgb(10 9 8 / 0);
+  backdrop-filter: blur(0);
+  transition:
+    background-color 320ms ease,
+    backdrop-filter 320ms ease,
+    overlay 320ms allow-discrete,
+    display 320ms allow-discrete;
+}
+
+.modal[open]::backdrop {
+  background-color: rgb(10 9 8 / 0.55);
+  backdrop-filter: blur(2px);
+}
+
+@starting-style {
+  .modal[open]::backdrop {
+    background-color: rgb(10 9 8 / 0);
+    backdrop-filter: blur(0);
+  }
+}
+
+html:has(.modal[open]) {
+  overflow: hidden;
+}
+
+/* Encabezado de página: título grande con regla de acento */
+.titulo-pagina {
+  position: relative;
+  padding-top: 0.875rem;
+}
+
+.titulo-pagina::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.5rem;
+  height: 3px;
+  border-radius: 2px;
+  background-color: var(--accent);
+}
+
+.text-center > .titulo-pagina::before,
+.titulo-pagina.text-center::before {
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .card-shadow {
   box-shadow: var(--shadow-card);
 }
 
-.hero-gradient {
-  background-image: var(--gradient-hero);
+.shadow-pop {
+  box-shadow: var(--shadow-pop);
 }
 
-@keyframes rise-in {
+.hero-gradient {
+  background-color: var(--surface);
+}
+
+/* Perforaciones de película (decorativo) */
+.perforaciones {
+  background-image: radial-gradient(
+    circle at center,
+    var(--bg) 0 38%,
+    transparent 40%
+  );
+  background-size: 22px 22px;
+  background-repeat: repeat-x;
+}
+
+/* ---- animate.css: ajustes de ritmo ---- */
+.animate__animated.animate__fadeIn,
+.animate__animated.animate__fadeInUp,
+.animate__animated.animate__fadeInDown,
+.animate__animated.animate__fadeInLeft,
+.animate__animated.animate__fadeInRight,
+.animate__animated.animate__zoomIn {
+  animation-timing-function: var(--ease-salida);
+}
+
+.animate__animated.animate__fadeOut,
+.animate__animated.animate__fadeOutUp,
+.animate__animated.animate__zoomOut {
+  --animate-duration: 200ms;
+  animation-timing-function: ease-in;
+}
+
+/* Recorridos cortos: los originales desplazan el 100% del alto del elemento */
+@keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate3d(0, 14px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeInLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-16px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeOutUp {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    opacity: 0;
+    transform: scale3d(0.96, 0.96, 0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes zoomOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale3d(0.97, 0.97, 0.97);
+  }
+}
+
+/* Compatibilidad: clase previa, ahora apoyada en animate.css */
 .animate-rise {
-  animation: rise-in 0.45s ease-out both;
+  animation: fadeInUp var(--animate-duration) var(--ease-salida) both;
 }
 
 @keyframes pulse-ring {
@@ -133,16 +492,6 @@ body {
   animation: shimmer 2.5s linear infinite;
 }
 
-@keyframes spin-slow {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-spin-slow {
-  animation: spin-slow 6s linear infinite;
-}
-
 :fullscreen,
 :-webkit-full-screen {
   overflow-y: auto;
@@ -151,10 +500,16 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  button:not(:disabled):active {
+    scale: none;
   }
 }

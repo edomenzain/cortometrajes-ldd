@@ -16,10 +16,12 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render top navigation', async () => {
+  it('muestra barra superior y contenido principal sin sesión', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('nav[aria-label="Navegación principal"]')).toBeTruthy();
+    expect(compiled.querySelector('header')).toBeTruthy();
+    expect(compiled.querySelector('#contenido-principal')).toBeTruthy();
+    expect(compiled.querySelector('dialog.drawer')).toBeNull();
   });
 });

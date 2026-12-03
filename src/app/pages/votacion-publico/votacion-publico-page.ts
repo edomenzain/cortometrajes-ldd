@@ -11,7 +11,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { SafeResourceUrl } from '@angular/platform-browser';
 import QRCode from 'qrcode';
 import { Cortometraje, RedSocial } from '../../models/cortometraje.model';
 import { CortometrajesService } from '../../services/cortometrajes.service';
@@ -20,7 +20,7 @@ import { Skeleton } from '../../shared/skeleton';
 import { ConfirmService } from '../../shared/confirm.service';
 import { RedSocialIcono } from '../../shared/red-social-icono';
 import { colorRedSocial, etiquetaRedSocial } from '../../shared/red-social';
-import { idDeYoutube } from '../../shared/youtube';
+import { EmbedYoutube } from '../../shared/youtube';
 import { lanzarConfeti } from '../../shared/confeti';
 
 interface ResultadoVoto {
@@ -39,9 +39,11 @@ export class VotacionPublicoPage {
   private readonly cortometrajes = inject(CortometrajesService);
   private readonly votosPublicos = inject(VotosPublicosService);
   private readonly confirmar = inject(ConfirmService);
-  private readonly sanitizer = inject(DomSanitizer);
+  private readonly embed = inject(EmbedYoutube);
 
-  protected readonly cargando = computed(() => this.cortometrajes.cargando() || this.votosPublicos.cargando());
+  protected readonly cargando = computed(
+    () => this.cortometrajes.cargando() || this.votosPublicos.cargando(),
+  );
   protected readonly filasEsqueleto = [0, 1, 2, 3];
 
   protected readonly totalVotos = this.votosPublicos.totalVotos;
@@ -85,11 +87,16 @@ export class VotacionPublicoPage {
   private detenerConfeti: (() => void) | null = null;
 
   constructor() {
-    QRCode.toDataURL(this.urlVotacion, { width: 320, margin: 1 }).then((url) => this.qrDataUrl.set(url));
+    QRCode.toDataURL(this.urlVotacion, { width: 320, margin: 1 }).then((url) =>
+      this.qrDataUrl.set(url),
+    );
 
-    const alCambiarPantallaCompleta = () => this.pantallaCompleta.set(document.fullscreenElement !== null);
+    const alCambiarPantallaCompleta = () =>
+      this.pantallaCompleta.set(document.fullscreenElement !== null);
     document.addEventListener('fullscreenchange', alCambiarPantallaCompleta);
-    inject(DestroyRef).onDestroy(() => document.removeEventListener('fullscreenchange', alCambiarPantallaCompleta));
+    inject(DestroyRef).onDestroy(() =>
+      document.removeEventListener('fullscreenchange', alCambiarPantallaCompleta),
+    );
 
     effect(() => {
       const objetivo = this.totalVotos();
@@ -131,7 +138,10 @@ export class VotacionPublicoPage {
           const deltaY = antes.top - ahora.top;
           if (Math.abs(deltaX) > 1 || Math.abs(deltaY) > 1) {
             fila.nativeElement.animate(
-              [{ transform: `translate(${deltaX}px, ${deltaY}px)` }, { transform: 'translate(0, 0)' }],
+              [
+                { transform: `translate(${deltaX}px, ${deltaY}px)` },
+                { transform: 'translate(0, 0)' },
+              ],
               { duration: 500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
             );
           }
@@ -186,9 +196,7 @@ export class VotacionPublicoPage {
   }
 
   protected urlEmbed(youtubeUrl: string | undefined): SafeResourceUrl | null {
-    const videoId = idDeYoutube(youtubeUrl);
-    if (!videoId) return null;
-    return this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube.com/embed/${videoId}`);
+    return this.embed.url(youtubeUrl);
   }
 
   protected async alternarPantallaCompleta(): Promise<void> {
@@ -205,7 +213,9 @@ export class VotacionPublicoPage {
     // fullscreen), así que se omite y se aplica el cambio directamente.
     if (!this.pantallaCompleta()) {
       const confirmado = await this.confirmar.pedir(
-        abriendo ? '¿Iniciar la votación del público?' : '¿Detener la votación del público? Nadie podrá votar hasta que la reinicies.',
+        abriendo
+          ? '¿Iniciar la votación del público?'
+          : '¿Detener la votación del público? Nadie podrá votar hasta que la reinicies.',
         { textoAceptar: abriendo ? 'Iniciar' : 'Detener', destructivo: !abriendo },
       );
       if (!confirmado) return;

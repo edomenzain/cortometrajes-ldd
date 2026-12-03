@@ -56,6 +56,11 @@ service cloud.firestore {
       allow delete: if esAdmin();
     }
 
+    match /configuracion/{docId} {
+      allow read: if true;
+      allow write: if esAdmin();
+    }
+
     match /configuracionVotacion/{docId} {
       allow read: if true;
       allow write: if esAdmin();

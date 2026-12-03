@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { SafeResourceUrl } from '@angular/platform-browser';
 import { AuthService } from '../../services/auth.service';
 import { CortometrajesService } from '../../services/cortometrajes.service';
 import { FormularioService } from '../../services/formulario.service';
@@ -11,7 +11,7 @@ import { Skeleton } from '../../shared/skeleton';
 import { FieldError } from '../../shared/field-error';
 import { RedSocialIcono } from '../../shared/red-social-icono';
 import { colorRedSocial, etiquetaRedSocial } from '../../shared/red-social';
-import { idDeYoutube } from '../../shared/youtube';
+import { EmbedYoutube } from '../../shared/youtube';
 import { RedSocial } from '../../models/cortometraje.model';
 
 @Component({
@@ -26,7 +26,7 @@ export class EvaluarForm {
   private readonly cortometrajes = inject(CortometrajesService);
   private readonly formulario = inject(FormularioService);
   private readonly evaluaciones = inject(EvaluacionesService);
-  private readonly sanitizer = inject(DomSanitizer);
+  private readonly embed = inject(EmbedYoutube);
   private readonly jueces = inject(JuecesService);
 
   protected readonly juez = this.auth.usuarioActual;
@@ -73,7 +73,9 @@ export class EvaluarForm {
     }));
   });
 
-  protected readonly esUltimoPaso = computed(() => this.pasoActual() === this.secciones().length - 1);
+  protected readonly esUltimoPaso = computed(
+    () => this.pasoActual() === this.secciones().length - 1,
+  );
 
   protected readonly promedio = computed(() => {
     const valores = Object.values(this.puntuaciones());
@@ -82,9 +84,7 @@ export class EvaluarForm {
   });
 
   protected urlEmbed(youtubeUrl: string | undefined): SafeResourceUrl | null {
-    const videoId = idDeYoutube(youtubeUrl);
-    if (!videoId) return null;
-    return this.sanitizer.bypassSecurityTrustResourceUrl(`https://www.youtube.com/embed/${videoId}`);
+    return this.embed.url(youtubeUrl);
   }
 
   protected etiquetaRedSocial(valor: RedSocial): string {

@@ -1,6 +1,6 @@
-<div class="flex flex-col gap-8">
+<div class="animate__animated animate__fadeInUp flex flex-col gap-8">
   <div>
-    <h1 class="text-2xl font-semibold tracking-tight text-foreground">Evaluar cortometrajes</h1>
+    <h1 class="titulo-pagina text-3xl font-bold text-foreground sm:text-4xl">Evaluar cortometrajes</h1>
     <p class="mt-1 text-sm text-muted-foreground">Elige un cortometraje para registrar tu evaluación como jurado.</p>
   </div>
 
@@ -26,7 +26,10 @@
   } @else {
     <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       @for (corto of lista(); track corto.id) {
-        <li class="flex h-full flex-col gap-3 rounded-2xl border border-border bg-surface p-5 card-shadow transition-transform duration-150 hover:-translate-y-0.5">
+        <li
+          class="animate__animated animate__fadeInUp group/corto flex h-full flex-col gap-4 rounded-2xl border border-border bg-surface p-4 card-shadow transition-[translate,border-color] duration-200 hover:-translate-y-0.5 hover:border-foreground/25 sm:p-5"
+          [style.animation-delay.ms]="$index * 45"
+        >
           @if (urlEmbed(corto.youtubeUrl); as videoUrl) {
             <div class="aspect-video overflow-hidden rounded-md bg-muted">
               <iframe
@@ -50,16 +53,31 @@
             [routerLink]="['/evaluar', corto.id]"
             class="flex flex-1 cursor-pointer flex-col gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <div class="flex items-start justify-between gap-2">
-              <h2 class="font-semibold text-foreground hover:text-primary">{{ corto.titulo }}</h2>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[11px] tracking-widest text-muted-foreground">N.º {{ ($index + 1).toString().padStart(2, '0') }}</span>
               @if (yaEvaluado(corto.id)) {
-                <span class="shrink-0 rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent">Evaluado</span>
+                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="size-3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5 10 17l9-10" /></svg>
+                  Evaluado
+                </span>
               } @else {
-                <span class="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Pendiente</span>
+                <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
+                  <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>
+                  Pendiente
+                </span>
               }
             </div>
-            <p class="text-sm text-muted-foreground">Dir. {{ corto.director }}</p>
-            <p class="line-clamp-3 text-sm text-muted-foreground">{{ corto.descripcion }}</p>
+            <div class="flex flex-col gap-1">
+              <h2 class="text-xl leading-tight font-bold text-foreground">{{ corto.titulo }}</h2>
+              <p class="text-sm font-medium text-foreground/70">Dir. {{ corto.director }}</p>
+            </div>
+            <p class="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{{ corto.descripcion }}</p>
+            <span class="mt-auto inline-flex items-center gap-1.5 pt-1 text-sm font-semibold text-foreground">
+              {{ yaEvaluado(corto.id) ? 'Abrir' : 'Evaluar ahora' }}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4 text-accent transition-[translate] duration-200 group-hover/corto:translate-x-1" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-5-5 5 5-5 5" />
+              </svg>
+            </span>
           </a>
           @if (corto.campanasMarketing && corto.campanasMarketing.length > 0) {
             <ul class="flex flex-wrap items-center gap-1.5">
@@ -71,7 +89,7 @@
                     rel="noopener noreferrer"
                     [attr.aria-label]="'Campaña en ' + etiquetaRedSocial(campana.redSocial)"
                     [title]="'Campaña en ' + etiquetaRedSocial(campana.redSocial)"
-                    class="flex size-8 items-center justify-center rounded-full p-1.5 text-white transition-transform duration-150 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    class="flex size-10 items-center justify-center rounded-full p-2 text-white transition-[scale] duration-150 hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     [style.background]="colorRedSocial(campana.redSocial)"
                   >
                     <app-red-social-icono [redSocial]="campana.redSocial" class="size-full" />

@@ -25,7 +25,7 @@
         animate.enter="animate__animated animate__fadeInUp"
         class="flex items-center gap-3 rounded-md border border-border bg-surface px-4 py-3 text-sm text-foreground"
       >
-        <app-icono nombre="mark_email_read" [relleno]="true" class="text-[20px] text-accent" />
+        <app-icono nombre="mark_email_read" [relleno]="true" class="text-[20px] text-accent-ink" />
         <span class="min-w-0 flex-1">
           Correo para restablecer contraseña enviado a <strong>{{ juez.email }}</strong
           >. Pídele revisar también la carpeta de spam.
@@ -142,7 +142,7 @@
               Pendientes: {{ juez.pendientes.join(', ') }}
             </p>
           } @else if (juez.total > 0) {
-            <p class="flex items-center gap-1 text-xs font-medium text-accent">
+            <p class="flex items-center gap-1 text-xs font-medium text-accent-ink">
               <app-icono nombre="check_circle" [relleno]="true" class="text-[16px]" />
               Completó todas las evaluaciones.
             </p>

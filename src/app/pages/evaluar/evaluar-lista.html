@@ -56,7 +56,7 @@
             <div class="flex items-center justify-between gap-2">
               <span class="font-mono text-[11px] tracking-widest text-muted-foreground">N.º {{ ($index + 1).toString().padStart(2, '0') }}</span>
               @if (yaEvaluado(corto.id)) {
-                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent">
+                <span class="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent/10 px-2.5 py-1 text-xs font-semibold text-accent-ink">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="size-3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5 10 17l9-10" /></svg>
                   Evaluado
                 </span>
@@ -74,7 +74,7 @@
             <p class="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{{ corto.descripcion }}</p>
             <span class="mt-auto inline-flex items-center gap-1.5 pt-1 text-sm font-semibold text-foreground">
               {{ yaEvaluado(corto.id) ? 'Abrir' : 'Evaluar ahora' }}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4 text-accent transition-[translate] duration-200 group-hover/corto:translate-x-1" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-4 text-accent-ink transition-[translate] duration-200 group-hover/corto:translate-x-1" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-5-5 5 5-5 5" />
               </svg>
             </span>

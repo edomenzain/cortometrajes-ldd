@@ -16,7 +16,7 @@
   </div>
 } @else if (yaEvaluado()) {
   <div class="animate__animated animate__zoomIn flex flex-col gap-4 rounded-2xl border border-border bg-surface p-10 text-center card-shadow" role="status" aria-live="polite">
-    <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-accent/10 text-accent" aria-hidden="true">
+    <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-accent/10 text-accent-ink" aria-hidden="true">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" class="size-6">
         <path d="M5 12.5 10 17l9-10" />
       </svg>
@@ -111,7 +111,7 @@
               (click)="irAPaso(i)"
               [attr.aria-current]="pasoActual() === i ? 'step' : null"
               class="flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              [class]="pasoActual() === i ? 'bg-accent text-accent-content' : item.completa ? 'bg-accent/10 text-accent' : 'bg-background text-muted-foreground hover:text-foreground'"
+              [class]="pasoActual() === i ? 'bg-accent text-accent-content' : item.completa ? 'bg-accent/10 text-accent-ink' : 'bg-background text-muted-foreground hover:text-foreground'"
             >
               @if (item.completa) {
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="size-3.5" aria-hidden="true">

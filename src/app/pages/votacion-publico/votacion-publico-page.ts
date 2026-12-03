@@ -87,9 +87,11 @@ export class VotacionPublicoPage {
   private detenerConfeti: (() => void) | null = null;
 
   constructor() {
-    QRCode.toDataURL(this.urlVotacion, { width: 320, margin: 1 }).then((url) =>
-      this.qrDataUrl.set(url),
-    );
+    QRCode.toDataURL(this.urlVotacion, {
+      width: 320,
+      margin: 1,
+      color: { dark: '#001573', light: '#ffffff' },
+    }).then((url) => this.qrDataUrl.set(url));
 
     const alCambiarPantallaCompleta = () =>
       this.pantallaCompleta.set(document.fullscreenElement !== null);

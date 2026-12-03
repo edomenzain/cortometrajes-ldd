@@ -174,7 +174,7 @@ export class ResultadosPage {
       head: [['Sección', 'Criterio', 'Promedio']],
       body: filas.map((fila) => [fila.seccion, fila.criterio, fila.promedio.toFixed(2)]),
       styles: { fontSize: 9 },
-      headStyles: { fillColor: [51, 51, 51] },
+      headStyles: { fillColor: [0, 21, 115] },
     });
 
     const comentarios = evaluaciones

@@ -2,7 +2,7 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { addDoc, collection, deleteDoc, doc, onSnapshot, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase';
 import { Evaluacion } from '../models/evaluacion.model';
-import { Seccion } from '../models/formulario.model';
+import { Criterio, Seccion } from '../models/formulario.model';
 import { AuthService } from './auth.service';
 import { EvaluacionesService } from './evaluaciones.service';
 import { PeriodosService } from './periodos.service';
@@ -53,7 +53,21 @@ export class FormularioService {
         collection(db, COLECCION),
         (snap) => {
           this._secciones.set(
-            snap.docs.map((d) => ({ id: d.id, ...d.data(), premiacionIds: d.data()['premiacionIds'] ?? [] }) as Seccion),
+            snap.docs.map((d) => {
+              const datos = d.data();
+              // Criterios guardados sin id (versión previa): id determinista por posición, se persiste en la
+              // siguiente escritura del admin. Sin esto todos compartían la llave `undefined` al calificar.
+              const criterios = ((datos['criterios'] ?? []) as Partial<Criterio>[]).map((c, i) => ({
+                ...c,
+                id: c.id ?? `${d.id}_${i}`,
+              }));
+              return {
+                id: d.id,
+                ...datos,
+                criterios,
+                premiacionIds: datos['premiacionIds'] ?? [],
+              } as Seccion;
+            }),
           );
           this._cargando.set(false);
         },
@@ -75,7 +89,12 @@ export class FormularioService {
     const periodoId = this.periodos.seleccionado()?.id;
     const nombreLimpio = nombre.trim();
     if (!nombreLimpio || !periodoId) return;
-    addDoc(collection(db, COLECCION), { nombre: nombreLimpio, criterios: [], premiacionIds: [], periodoId });
+    addDoc(collection(db, COLECCION), {
+      nombre: nombreLimpio,
+      criterios: [],
+      premiacionIds: [],
+      periodoId,
+    });
   }
 
   /** ¿Alguna evaluación del periodo ya calificó este criterio? Mientras cargan evaluaciones se asume que sí. */
@@ -117,7 +136,7 @@ export class FormularioService {
     const seccion = this._secciones().find((s) => s.id === seccionId);
     if (!seccion) return;
     updateDoc(doc(db, COLECCION, seccionId), {
-      criterios: [...seccion.criterios, { texto: textoLimpio }],
+      criterios: [...seccion.criterios, { id: crypto.randomUUID(), texto: textoLimpio }],
     });
   }
 
@@ -169,7 +188,10 @@ export class FormularioService {
    * Borra secciones repetidas dentro de un periodo (mismo nombre y mismos criterios), creadas por siembras
    * simultáneas. Solo borra copias sin calificaciones; conserva la que tiene datos y une sus premiaciones.
    */
-  private async limpiarSeccionesDuplicadas(secciones: Seccion[], evaluaciones: Evaluacion[]): Promise<void> {
+  private async limpiarSeccionesDuplicadas(
+    secciones: Seccion[],
+    evaluaciones: Evaluacion[],
+  ): Promise<void> {
     const calificadosPorPeriodo = new Map<string, Set<string>>();
     for (const e of evaluaciones) {
       const ids = calificadosPorPeriodo.get(e.periodoId) ?? new Set<string>();
@@ -183,7 +205,12 @@ export class FormularioService {
     const grupos = new Map<string, Seccion[]>();
     for (const s of secciones) {
       if (this.borrandoDuplicados.has(s.id)) continue;
-      const clave = [s.periodoId, normalizar(s.nombre), !!s.archivado, ...s.criterios.map((c) => normalizar(c.texto)).sort()].join('|');
+      const clave = [
+        s.periodoId,
+        normalizar(s.nombre),
+        !!s.archivado,
+        ...s.criterios.map((c) => normalizar(c.texto)).sort(),
+      ].join('|');
       grupos.set(clave, [...(grupos.get(clave) ?? []), s]);
     }
 
@@ -197,7 +224,9 @@ export class FormularioService {
       );
       const borrar = resto.filter((s) => !tieneDatos(s));
       if (borrar.length < resto.length) {
-        console.warn(`Sección "${conservar.nombre}" repetida con calificaciones en varias copias; no se borra.`);
+        console.warn(
+          `Sección "${conservar.nombre}" repetida con calificaciones en varias copias; no se borra.`,
+        );
       }
       if (borrar.length === 0) continue;
 
